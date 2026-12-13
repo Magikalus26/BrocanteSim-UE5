@@ -1,4 +1,5 @@
 {
-  "version": "pbr-1km2-v1",
-  "glb": "./web/brocantesim.glb?v=pbr-1km2-v1"
+  "version": "landscape-foliage-v1",
+  "glb": "./web/brocantesim.glb?v=landscape-foliage-v1",
+  "foliageGlb": "./web/foliage_pack.glb?v=landscape-foliage-v1"
 }

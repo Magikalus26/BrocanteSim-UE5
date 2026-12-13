@@ -9,3 +9,4 @@
 
 # Keep GitHub Pages WebGL bundle as direct binary so GitHub Pages serves it properly
 web/*.glb !filter !diff !merge binary
+web/textures/*.png !filter !diff !merge binary
