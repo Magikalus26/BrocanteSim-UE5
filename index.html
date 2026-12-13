@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BrocanteSim — Prototype 3D (UE5.9 / WebGL)</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #4fa3e8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+    }
+    #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+    /* iPhone 16e Safe-Area HUD wrapper */
+    #hud {
+      position: fixed;
+      inset: 0;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(14px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    #top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(18, 28, 42, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #f4f8fc;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .pill b { color: #ffcf33; }
+    .badge {
+      display: inline-block;
+      background: #22c55e;
+      color: #092112;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-right: 6px;
+      text-transform: uppercase;
+    }
+
+    #tp-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .tp-btn {
+      background: rgba(27, 42, 62, 0.85);
+      color: #eef6ff;
+      border: 2px solid rgba(255, 207, 51, 0.45);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tp-btn:active { transform: scale(0.95); background: #2c4a6e; }
+
+    /* Center FPS crosshair + contextual toast */
+    #crosshair {
+      position: fixed;
+      top: 50%; left: 50%;
+      width: 10px; height: 10px;
+      margin: -5px 0 0 -5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid rgba(15, 23, 42, 0.75);
+      pointer-events: none;
+      z-index: 9;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    #crosshair.active {
+      transform: scale(1.65);
+      background: #ffcf33;
+    }
+
+    #prompt-banner {
+      position: fixed;
+      top: calc(50% + 22px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      border: 2px solid #22c55e;
+      border-radius: 12px;
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 11;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      white-space: nowrap;
+    }
+    #prompt-banner.visible { opacity: 1; }
+
+    #toast {
+      position: fixed;
+      top: max(70px, calc(env(safe-area-inset-top) + 56px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(245, 155, 26, 0.95);
+      color: #151a22;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Bottom controls row (Left stick + Right action buttons) */
+    #bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      width: 100%;
+    }
+
+    #stick-base {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.42);
+      border: 3px solid rgba(255, 255, 255, 0.28);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #stick-knob {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #8ef0ff, #229ce8);
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transform: translate(0px, 0px);
+    }
+
+    #action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-end;
+      pointer-events: auto;
+    }
+
+    .action-btn {
+      min-width: 185px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 3px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .action-btn:active { transform: scale(0.94); filter: brightness(1.1); }
+    #btn-interact { background: linear-gradient(180deg, #27d968, #169c46); }
+    #btn-cancel   { background: linear-gradient(180deg, #f2553a, #c72c18); }
+
+    /* Loading overlay */
+    #loading {
+      position: fixed; inset: 0;
+      background: linear-gradient(160deg, #1d3954, #2f6087);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: #fff; z-index: 50;
+      transition: opacity 0.35s ease;
+    }
+    #loading.hidden { opacity: 0; pointer-events: none; }
+    #loading h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: 0.5px; }
+    #loading p { margin: 0; opacity: 0.85; font-size: 14px; }
+    .loader-bar {
+      width: 240px; height: 10px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px; margin-top: 18px; overflow: hidden;
+    }
+    .loader-fill {
+      width: 0%; height: 100%;
+      background: linear-gradient(90deg, #ffcf33, #22c55e);
+      transition: width 0.2s ease;
+    }
+
+    @media (max-width: 640px) {
+      .pill { font-size: 11px; padding: 6px 10px; }
+      .action-btn { min-width: 150px; padding: 12px 14px; font-size: 13px; }
+      #stick-base { width: 114px; height: 114px; }
+      #stick-knob { width: 46px; height: 46px; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loading">
+    <h1>BrocanteSim 3D</h1>
+    <p id="loading-text">Chargement de la scène stylisée (Hangar, Compacteur, Cour, Forêt)...</p>
+    <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+  </div>
+
+  <div id="canvas-container"></div>
+  <div id="crosshair"></div>
+  <div id="prompt-banner">Interagir (E)</div>
+  <div id="toast">Action effectuée</div>
+
+  <div id="hud">
+    <div id="top-bar">
+      <div class="pill">
+        <span class="badge">Live WebGL</span>
+        <b>ZQSD</b> Déplacer · <b>Flèches / Souris</b> Caméra · <b>E</b> Interagir · <b>A</b> Lâcher / Quitter
+      </div>
+      <div id="tp-bar">
+        <button class="tp-btn" data-tp="entree">Entrée</button>
+        <button class="tp-btn" data-tp="compacteur">Compacteur</button>
+        <button class="tp-btn" data-tp="atelier">Atelier</button>
+        <button class="tp-btn" data-tp="cour">Cour</button>
+      </div>
+    </div>
+
+    <div id="bottom-bar">
+      <div id="stick-base"><div id="stick-knob"></div></div>
+      <div id="action-buttons">
+        <button class="action-btn" id="btn-cancel">Lâcher / Quitter (A)</button>
+        <button class="action-btn" id="btn-interact">Interagir (E)</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // ---- Renderer & Fortnite-style sunny sky ----
+    const container = document.getElementById('canvas-container');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x69b8f7);
+    scene.fog = new THREE.Fog(0x88ccff, 58, 135);
+
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 220);
+
+    // Bright Fortnite lighting
+    const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x4f7d3a, 1.15);
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xfff4dd, 2.1);
+    sun.position.set(35, 52, 28);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.near = 5;
+    sun.shadow.camera.far = 140;
+    const d = 48;
+    sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+    sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+
+    // ---- Player & Camera state (Blender (x,y,z) -> glTF Three.js (x, z, -y)) ----
+    const EYE_HEIGHT = 1.68;
+    const playerPos = new THREE.Vector3(-3.0, EYE_HEIGHT, 16.5);
+    let yaw = 0.0;   // 0 faces -Z (straight into Hangar open sectional door)
+    let pitch = -0.06;
+
+    const heldAnchor = new THREE.Object3D();
+    heldAnchor.position.set(0, -0.22, -1.35);
+    camera.add(heldAnchor);
+    scene.add(camera);
+
+    // Interactive world references
+    let doorObj = null;
+    let doorOpen = false;
+    let doorAngle = 0;
+
+    let pistonObj = null;
+    let pistonBaseY = 1.65;
+    let pistonState = 'idle'; // idle | down | up
+    let pistonT = 0;
+
+    let workbenchObj = null;
+    let inWorkstation = false;
+    let savedPlayerPos = new THREE.Vector3();
+    let savedYaw = 0, savedPitch = 0;
+
+    let heldItem = null;
+    let heldOriginalParent = null;
+    const interactables = [];
+    const grabbables = [];
+
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    // ---- Load real Blender scene (./web/brocantesim.glb) ----
+    const loader = new GLTFLoader();
+    const loaderFill = document.getElementById('loader-fill');
+    const loadingText = document.getElementById('loading-text');
+    const loadingOverlay = document.getElementById('loading');
+
+    loader.load(
+      './web/brocantesim.glb',
+      (gltf) => {
+        const root = gltf.scene;
+        root.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.castShadow = !obj.name.startsWith('SM_SolTerrain');
+            obj.receiveShadow = true;
+            if (obj.material) {
+              obj.material.roughness = obj.material.roughness ?? 0.65;
+            }
+          }
+          const n = obj.name || '';
+          if (n.startsWith('SM_PorteAtelier')) {
+            doorObj = obj;
+            obj.userData.interactType = 'door';
+            obj.userData.label = 'Ouvrir / Fermer Porte Atelier (E)';
+            interactables.push(obj);
+          } else if (n.startsWith('SM_Compacteur_Piston')) {
+            pistonObj = obj;
+            pistonBaseY = obj.position.y;
+            obj.userData.interactType = 'compactor';
+            obj.userData.label = 'Activer Compacteur (E)';
+            interactables.push(obj);
+          } else if (n.startsWith('SM_Compacteur')) {
+            obj.userData.interactType = 'compactor';
+            obj.userData.label = 'Activer Compacteur (E)';
+            interactables.push(obj);
+          } else if (n.startsWith('SM_EtabliAntistatique') || n.startsWith('SM_PriseTestMurale')) {
+            if (n.startsWith('SM_EtabliAntistatique')) workbenchObj = obj;
+            obj.userData.interactType = 'workstation';
+            obj.userData.label = 'Utiliser Établi Électronique (E)';
+            interactables.push(obj);
+          } else if (n.startsWith('SM_BacPlastique') || n.startsWith('Inst_Bac')) {
+            obj.userData.interactType = 'grabbable';
+            obj.userData.label = 'Attraper Bac (E)';
+            interactables.push(obj);
+            grabbables.push(obj);
+          }
+        });
+        scene.add(root);
+        loaderFill.style.width = '100%';
+        setTimeout(() => loadingOverlay.classList.add('hidden'), 200);
+        showToast('BrocanteSim prêt ! ZQSD + Flèches + E / A');
+      },
+      (xhr) => {
+        if (xhr.total > 0) {
+          const pct = Math.min(99, Math.round((xhr.loaded / xhr.total) * 100));
+          loaderFill.style.width = pct + '%';
+        }
+      },
+      (err) => {
+        console.error(err);
+        loadingText.textContent = 'Erreur de chargement de web/brocantesim.glb : ' + err.message;
+      }
+    );
+
+    // ---- Keyboard Controls (ZQSD + Arrows + E + A + Mouse) ----
+    const keys = {};
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+        e.preventDefault();
+      }
+      if (!keys[k]) {
+        if (k === 'e') triggerInteract();
+        if (k === 'a') triggerCancelOrDrop();
+      }
+      keys[k] = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    // Optional Mouse Look (Pointer Lock on canvas click OR mouse drag)
+    let isMouseDragging = false;
+    let lastMouseX = 0, lastMouseY = 0;
+    renderer.domElement.addEventListener('mousedown', (e) => {
+      isMouseDragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+    window.addEventListener('mouseup', () => { isMouseDragging = false; });
+    window.addEventListener('mousemove', (e) => {
+      if (inWorkstation) return;
+      if (document.pointerLockElement === renderer.domElement) {
+        yaw -= e.movementX * 0.0024;
+        pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0024, -1.35, 1.35);
+      } else if (isMouseDragging) {
+        const dx = e.clientX - lastMouseX;
+        const dy = e.clientY - lastMouseY;
+        lastMouseX = e.clientX; lastMouseY = e.clientY;
+        yaw -= dx * 0.0045;
+        pitch = THREE.MathUtils.clamp(pitch - dy * 0.0045, -1.35, 1.35);
+      }
+    });
+    renderer.domElement.addEventListener('dblclick', () => {
+      if (!inWorkstation && renderer.domElement.requestPointerLock) {
+        renderer.domElement.requestPointerLock();
+      }
+    });
+
+    // ---- Mobile Multi-Touch Controls (iPhone 16e: Left stick, Right drag + 3D Tap) ----
+    const stickKnob = document.getElementById('stick-knob');
+    const STICK_MAX = 48;
+    let leftTouchId = null, leftStartX = 0, leftStartY = 0;
+    let rightTouchId = null, rightLastX = 0, rightLastY = 0, rightTotalDrag = 0;
+    const touchMove = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('touchstart', (e) => {
+      for (const t of e.changedTouches) {
+        if (t.clientX < window.innerWidth * 0.5 && leftTouchId === null) {
+          leftTouchId = t.identifier;
+          leftStartX = t.clientX;
+          leftStartY = t.clientY;
+          stickKnob.style.transform = 'translate(0px, 0px)';
+        } else if (t.clientX >= window.innerWidth * 0.5 && rightTouchId === null) {
+          rightTouchId = t.identifier;
+          rightLastX = t.clientX;
+          rightLastY = t.clientY;
+          rightTotalDrag = 0;
+        }
+      }
+    }, { passive: false });
+
+    renderer.domElement.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === leftTouchId) {
+          const dx = THREE.MathUtils.clamp(t.clientX - leftStartX, -STICK_MAX, STICK_MAX);
+          const dy = THREE.MathUtils.clamp(t.clientY - leftStartY, -STICK_MAX, STICK_MAX);
+          stickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+          touchMove.x = dx / STICK_MAX;
+          touchMove.y = -dy / STICK_MAX;
+        } else if (t.identifier === rightTouchId) {
+          const dx = t.clientX - rightLastX;
+          const dy = t.clientY - rightLastY;
+          rightLastX = t.clientX; rightLastY = t.clientY;
+          rightTotalDrag += Math.hypot(dx, dy);
+          if (!inWorkstation) {
+            yaw -= dx * 0.0055;
+            pitch = THREE.MathUtils.clamp(pitch - dy * 0.0055, -1.35, 1.35);
+          }
+        }
+      }
+    }, { passive: false });
+
+    function handleTouchEnd(e) {
+      for (const t of e.changedTouches) {
+        if (t.identifier === leftTouchId) {
+          leftTouchId = null;
+          touchMove.x = 0; touchMove.y = 0;
+          stickKnob.style.transform = 'translate(0px, 0px)';
+        } else if (t.identifier === rightTouchId) {
+          rightTouchId = null;
+          // Direct 3D touch tap via Raycast!
+          if (rightTotalDrag < 16) {
+            interactAtClientPoint(t.clientX, t.clientY);
+          }
+        }
+      }
+    }
+    renderer.domElement.addEventListener('touchend', handleTouchEnd, { passive: false });
+    renderer.domElement.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+
+    // On-screen buttons
+    document.getElementById('btn-interact').addEventListener('click', (e) => { e.stopPropagation(); triggerInteract(); });
+    document.getElementById('btn-cancel').addEventListener('click', (e) => { e.stopPropagation(); triggerCancelOrDrop(); });
+
+    // Quick teleport buttons to explore every zone
+    const TP_SPOTS = {
+      entree:     { pos: [-3.0, EYE_HEIGHT, 15.5], yaw: 0.0, pitch: -0.05, label: 'Entrée Hangar' },
+      compacteur: { pos: [ 1.2, EYE_HEIGHT,  4.5], yaw: -1.55, pitch: -0.10, label: 'Zone Compacteur' },
+      atelier:    { pos: [14.6, EYE_HEIGHT, -4.3], yaw: -0.35, pitch: -0.12, label: 'Atelier Électronique' },
+      cour:       { pos: [-22.5, EYE_HEIGHT, 11.0], yaw: 0.0, pitch: -0.06, label: 'Cour Extérieure' },
+    };
+    document.querySelectorAll('.tp-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (inWorkstation) exitWorkstation();
+        const spot = TP_SPOTS[btn.dataset.tp];
+        if (!spot) return;
+        playerPos.set(...spot.pos);
+        yaw = spot.yaw; pitch = spot.pitch;
+        showToast('Téléporté : ' + spot.label);
+      });
+    });
+
+    // ---- Raycast & Interactions (E / A / Direct 3D Touch) ----
+    const raycaster = new THREE.Raycaster();
+
+    function findInteractableTarget(ndcX, ndcY, maxDist = 5.0) {
+      raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+      raycaster.far = maxDist;
+      const hits = raycaster.intersectObjects(interactables, true);
+      for (const hit of hits) {
+        let cur = hit.object;
+        while (cur) {
+          if (cur.userData && cur.userData.interactType && cur !== heldItem) {
+            return { obj: cur, point: hit.point };
+          }
+          cur = cur.parent;
+        }
+      }
+      return null;
+    }
+
+    function executeInteraction(target) {
+      if (!target) return false;
+      const type = target.obj.userData.interactType;
+      if (type === 'door') {
+        doorOpen = !doorOpen;
+        showToast(doorOpen ? 'Porte Atelier ouverte' : 'Porte Atelier fermée');
+        return true;
+      }
+      if (type === 'compactor') {
+        if (pistonState === 'idle') {
+          pistonState = 'down';
+          pistonT = 0;
+          showToast('Compacteur activé !');
+        }
+        return true;
+      }
+      if (type === 'workstation') {
+        enterWorkstation();
+        return true;
+      }
+      if (type === 'grabbable' && !heldItem) {
+        heldItem = target.obj;
+        heldOriginalParent = heldItem.parent;
+        heldAnchor.attach(heldItem);
+        heldItem.position.set(0, 0, 0);
+        heldItem.rotation.set(0, 0, 0);
+        showToast('Bac attrapé (E pour poser, A pour lâcher)');
+        return true;
+      }
+      return false;
+    }
+
+    function enterWorkstation() {
+      if (inWorkstation) return;
+      inWorkstation = true;
+      savedPlayerPos.copy(playerPos);
+      savedYaw = yaw; savedPitch = pitch;
+      if (document.pointerLockElement) document.exitPointerLock();
+      // Position camera nicely over the blue ESD antistatic workbench (Blender (15.6, 6.25, 0.08) -> Three (15.6, 0.08, -6.25))
+      playerPos.set(15.6, 1.55, -5.05);
+      yaw = 0.0;
+      pitch = -0.45;
+      showToast('Mode Établi Électronique — A pour quitter');
+    }
+
+    function exitWorkstation() {
+      if (!inWorkstation) return;
+      inWorkstation = false;
+      playerPos.copy(savedPlayerPos);
+      yaw = savedYaw; pitch = savedPitch;
+      showToast('Sortie du poste de travail');
+    }
+
+    function dropHeldItem(tossForward = false) {
+      if (!heldItem) return;
+      const item = heldItem;
+      heldItem = null;
+      const worldPos = new THREE.Vector3();
+      item.getWorldPosition(worldPos);
+      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      if (heldOriginalParent) heldOriginalParent.attach(item);
+      else scene.attach(item);
+      if (tossForward) {
+        worldPos.addScaledVector(fwd, 0.9);
+      }
+      worldPos.y = Math.max(0.12, worldPos.y - 0.8);
+      item.position.copy(worldPos);
+      item.rotation.set(0, yaw, 0);
+      showToast(tossForward ? 'Objet lâché / jeté' : 'Objet posé');
+    }
+
+    function triggerInteract() {
+      if (inWorkstation) {
+        showToast('Test sur établi effectué ! (A pour quitter)');
+        return;
+      }
+      const hit = findInteractableTarget(0, 0, 5.0);
+      if (hit && hit.obj.userData.interactType !== 'grabbable') {
+        executeInteraction(hit);
+        return;
+      }
+      if (heldItem) {
+        dropHeldItem(false);
+        return;
+      }
+      if (hit) {
+        executeInteraction(hit);
+      }
+    }
+
+    function triggerCancelOrDrop() {
+      if (inWorkstation) {
+        exitWorkstation();
+      } else if (heldItem) {
+        dropHeldItem(true);
+      }
+    }
+
+    function interactAtClientPoint(clientX, clientY) {
+      const ndcX = (clientX / window.innerWidth) * 2 - 1;
+      const ndcY = -(clientY / window.innerHeight) * 2 + 1;
+      const hit = findInteractableTarget(ndcX, ndcY, 8.0);
+      if (hit) executeInteraction(hit);
+    }
+
+    // ---- Main Loop ----
+    const crosshairEl = document.getElementById('crosshair');
+    const promptEl = document.getElementById('prompt-banner');
+    const btnInteractEl = document.getElementById('btn-interact');
+
+    const clock = new THREE.Clock();
+    const MOVE_SPEED = 7.2;
+    const ARROW_LOOK_SPEED = 1.95;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      // 1) Arrow Keys Camera Rotation (in addition to Mouse & Touch)
+      if (!inWorkstation) {
+        if (keys['arrowleft'])  yaw += ARROW_LOOK_SPEED * dt;
+        if (keys['arrowright']) yaw -= ARROW_LOOK_SPEED * dt;
+        if (keys['arrowup'])    pitch = THREE.MathUtils.clamp(pitch + ARROW_LOOK_SPEED * dt, -1.35, 1.35);
+        if (keys['arrowdown'])  pitch = THREE.MathUtils.clamp(pitch - ARROW_LOOK_SPEED * dt, -1.35, 1.35);
+
+        // 2) Movement: ZQSD + Left Virtual Thumbstick combined without conflict
+        let moveFwd = (keys['z'] ? 1 : 0) - (keys['s'] ? 1 : 0) + touchMove.y;
+        let moveRight = (keys['d'] ? 1 : 0) - (keys['q'] ? 1 : 0) + touchMove.x;
+        const len = Math.hypot(moveFwd, moveRight);
+        if (len > 1) { moveFwd /= len; moveRight /= len; }
+
+        if (len > 0.01) {
+          const sinY = Math.sin(yaw), cosY = Math.cos(yaw);
+          playerPos.x += (-sinY * moveFwd + cosY * moveRight) * MOVE_SPEED * dt;
+          playerPos.z += (-cosY * moveFwd - sinY * moveRight) * MOVE_SPEED * dt;
+          playerPos.x = THREE.MathUtils.clamp(playerPos.x, -47, 47);
+          playerPos.z = THREE.MathUtils.clamp(playerPos.z, -47, 47);
+        }
+      }
+
+      // Apply camera transform
+      camera.position.copy(playerPos);
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
+
+      // 3) Animate SM_PorteAtelier smoothly around hinge pivot
+      if (doorObj) {
+        const targetAng = doorOpen ? Math.PI * 0.52 : 0.0;
+        doorAngle = THREE.MathUtils.lerp(doorAngle, targetAng, Math.min(1, dt * 7));
+        doorObj.rotation.y = doorAngle;
+      }
+
+      // 4) Animate SM_Compacteur_Piston hydraulic stroke
+      if (pistonObj && pistonState !== 'idle') {
+        pistonT += dt;
+        if (pistonState === 'down') {
+          const p = Math.min(1, pistonT / 0.85);
+          pistonObj.position.y = pistonBaseY - 0.92 * p;
+          if (p >= 1) { pistonState = 'up'; pistonT = 0; }
+        } else if (pistonState === 'up') {
+          const p = Math.min(1, pistonT / 0.95);
+          pistonObj.position.y = (pistonBaseY - 0.92) + 0.92 * p;
+          if (p >= 1) { pistonObj.position.y = pistonBaseY; pistonState = 'idle'; }
+        }
+      }
+
+      // 5) Contextual prompt update
+      let prompt = '';
+      if (inWorkstation) {
+        prompt = 'Établi actif — Quitter (A)';
+      } else {
+        const hit = findInteractableTarget(0, 0, 5.0);
+        if (hit && hit.obj.userData.label) {
+          prompt = hit.obj.userData.label;
+        } else if (heldItem) {
+          prompt = 'Poser (E) / Lâcher (A)';
+        }
+      }
+      if (prompt) {
+        promptEl.textContent = prompt;
+        promptEl.classList.add('visible');
+        crosshairEl.classList.add('active');
+        btnInteractEl.textContent = inWorkstation ? 'Tester (E)' : (heldItem ? 'Poser (E)' : 'Interagir (E)');
+      } else {
+        promptEl.classList.remove('visible');
+        crosshairEl.classList.remove('active');
+        btnInteractEl.textContent = 'Interagir (E)';
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
