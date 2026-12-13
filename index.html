@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BrocanteSim — Prototype 3D (UE5.9 / WebGL)</title>
+  <title>BrocanteSim 730 m² — Complexe Logistique & Magasin 3D</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #4fa3e8;
+      overflow: hidden; background: #6cb4ec;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       touch-action: none;
     }
@@ -36,56 +36,93 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
+    #status-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 100%;
+    }
+
     .pill {
-      background: rgba(18, 28, 42, 0.78);
+      background: rgba(15, 23, 38, 0.82);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       color: #f4f8fc;
-      border: 2px solid rgba(255, 255, 255, 0.16);
-      border-radius: 14px;
-      padding: 8px 14px;
-      font-size: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 12px;
       font-weight: 600;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      line-height: 1.35;
     }
 
     .pill b { color: #ffcf33; }
     .badge {
       display: inline-block;
       background: #22c55e;
-      color: #092112;
+      color: #062111;
       font-weight: 800;
-      font-size: 11px;
+      font-size: 10px;
       padding: 2px 7px;
       border-radius: 999px;
       margin-right: 6px;
       text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .badge-zone {
+      background: #38bdf8;
+      color: #082336;
+    }
+    .badge-count {
+      background: #f59e0b;
+      color: #1f1302;
+      margin-left: 6px;
+      margin-right: 0;
     }
 
-    #tp-bar {
+    #controls-row {
       display: flex;
+      flex-direction: column;
+      align-items: flex-end;
       gap: 6px;
-      flex-wrap: wrap;
       pointer-events: auto;
     }
 
-    .tp-btn {
-      background: rgba(27, 42, 62, 0.85);
+    #tp-bar, #util-bar {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tp-btn, .util-btn {
+      background: rgba(20, 34, 52, 0.88);
       color: #eef6ff;
-      border: 2px solid rgba(255, 207, 51, 0.45);
-      border-radius: 10px;
-      padding: 6px 11px;
-      font-size: 12px;
+      border: 1.5px solid rgba(255, 207, 51, 0.45);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.08s ease, background 0.12s ease;
     }
-    .tp-btn:active { transform: scale(0.95); background: #2c4a6e; }
+    .util-btn {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(14, 42, 62, 0.88);
+    }
+    .util-btn.off {
+      border-color: rgba(148, 163, 184, 0.4);
+      background: rgba(30, 41, 59, 0.78);
+      color: #cbd5e1;
+    }
+    .tp-btn:active, .util-btn:active { transform: scale(0.95); background: #2c4a6e; }
 
-    /* Center FPS crosshair + contextual toast */
+    /* Center FPS crosshair + contextual prompt */
     #crosshair {
       position: fixed;
       top: 50%; left: 50%;
@@ -108,41 +145,48 @@
       top: calc(50% + 22px);
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       color: #fff;
       border: 2px solid #22c55e;
       border-radius: 12px;
       padding: 7px 14px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       pointer-events: none;
       z-index: 11;
       opacity: 0;
       transition: opacity 0.15s ease;
       white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     #prompt-banner.visible { opacity: 1; }
 
     #toast {
       position: fixed;
-      top: max(70px, calc(env(safe-area-inset-top) + 56px));
+      top: max(86px, calc(env(safe-area-inset-top) + 74px));
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(245, 155, 26, 0.95);
+      background: rgba(245, 158, 11, 0.96);
       color: #151a22;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13.5px;
       padding: 8px 18px;
       border-radius: 999px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
       pointer-events: none;
       z-index: 20;
       opacity: 0;
       transition: opacity 0.2s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     #toast.show { opacity: 1; }
 
-    /* Bottom controls row (Left stick + Right action buttons) */
+    /* Bottom controls row (Left virtual stick + Right action buttons) */
     #bottom-bar {
       display: flex;
       justify-content: space-between;
@@ -151,8 +195,8 @@
     }
 
     #stick-base {
-      width: 132px;
-      height: 132px;
+      width: 126px;
+      height: 126px;
       border-radius: 50%;
       background: rgba(15, 23, 42, 0.42);
       border: 3px solid rgba(255, 255, 255, 0.28);
@@ -163,8 +207,8 @@
       pointer-events: none;
     }
     #stick-knob {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #8ef0ff, #229ce8);
       border: 3px solid rgba(255, 255, 255, 0.85);
@@ -175,18 +219,18 @@
     #action-buttons {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       align-items: flex-end;
       pointer-events: auto;
     }
 
     .action-btn {
       min-width: 185px;
-      padding: 14px 18px;
-      border-radius: 16px;
-      border: 3px solid rgba(255, 255, 255, 0.32);
+      padding: 13px 18px;
+      border-radius: 15px;
+      border: 2.5px solid rgba(255, 255, 255, 0.32);
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       letter-spacing: 0.2px;
       cursor: pointer;
@@ -200,17 +244,19 @@
     /* Loading overlay */
     #loading {
       position: fixed; inset: 0;
-      background: linear-gradient(160deg, #1d3954, #2f6087);
+      background: linear-gradient(160deg, #102033, #1e3e5c);
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       color: #fff; z-index: 50;
       transition: opacity 0.35s ease;
+      padding: 20px;
+      text-align: center;
     }
     #loading.hidden { opacity: 0; pointer-events: none; }
-    #loading h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: 0.5px; }
-    #loading p { margin: 0; opacity: 0.85; font-size: 14px; }
+    #loading h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: 0.4px; }
+    #loading p { margin: 0; opacity: 0.88; font-size: 13.5px; max-width: 440px; }
     .loader-bar {
-      width: 240px; height: 10px;
+      width: 250px; height: 10px;
       background: rgba(255,255,255,0.2);
       border-radius: 999px; margin-top: 18px; overflow: hidden;
     }
@@ -220,11 +266,13 @@
       transition: width 0.2s ease;
     }
 
-    @media (max-width: 640px) {
-      .pill { font-size: 11px; padding: 6px 10px; }
-      .action-btn { min-width: 150px; padding: 12px 14px; font-size: 13px; }
-      #stick-base { width: 114px; height: 114px; }
-      #stick-knob { width: 46px; height: 46px; }
+    @media (max-width: 720px) {
+      .pill { font-size: 10.5px; padding: 5px 9px; }
+      .tp-btn, .util-btn { font-size: 10.5px; padding: 5px 8px; }
+      .action-btn { min-width: 148px; padding: 11px 13px; font-size: 13px; }
+      #stick-base { width: 110px; height: 110px; }
+      #stick-knob { width: 44px; height: 44px; }
+      #controls-hint { display: none; }
     }
   </style>
   <script type="importmap">
@@ -238,27 +286,41 @@
 </head>
 <body>
   <div id="loading">
-    <h1>BrocanteSim 3D</h1>
-    <p id="loading-text">Chargement de la scène stylisée (Hangar, Compacteur, Cour, Forêt)...</p>
+    <h1>BrocanteSim — Complexe 730 m²</h1>
+    <p id="loading-text">Chargement du hangar 240 m², stockage meubles, électronique, quai d'arrivage et cour extérieure 350 m²...</p>
     <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
   </div>
 
   <div id="canvas-container"></div>
   <div id="crosshair"></div>
   <div id="prompt-banner">Interagir (E)</div>
-  <div id="toast">Action effectuée</div>
+  <div id="toast">Complexe 730 m² chargé !</div>
 
   <div id="hud">
     <div id="top-bar">
-      <div class="pill">
-        <span class="badge">Live WebGL</span>
-        <b>ZQSD</b> Déplacer · <b>Flèches / Souris</b> Caméra · <b>E</b> Interagir · <b>A</b> Lâcher / Quitter
+      <div id="status-col">
+        <div class="pill">
+          <span class="badge badge-zone" id="zone-badge">05 · Cour Extérieure (350 m²)</span>
+          <span class="badge badge-count" id="label-counter">Étiquetés : 0</span>
+        </div>
+        <div class="pill" id="controls-hint">
+          <span class="badge">730 m² WebGL</span>
+          <b>ZQSD</b> Déplacer · <b>Flèches / Souris</b> Caméra · <b>E</b> Interagir · <b>A</b> Lâcher/Quitter · <b>V</b> Vue FP/TP · <b>N</b> Néons
+        </div>
       </div>
-      <div id="tp-bar">
-        <button class="tp-btn" data-tp="entree">Entrée</button>
-        <button class="tp-btn" data-tp="compacteur">Compacteur</button>
-        <button class="tp-btn" data-tp="atelier">Atelier</button>
-        <button class="tp-btn" data-tp="cour">Cour</button>
+      <div id="controls-row">
+        <div id="tp-bar">
+          <button class="tp-btn" data-tp="cour">Cour 350 m²</button>
+          <button class="tp-btn" data-tp="hangar">Hangar 240 m²</button>
+          <button class="tp-btn" data-tp="meubles">Meubles 72 m²</button>
+          <button class="tp-btn" data-tp="electro">Électro 32 m²</button>
+          <button class="tp-btn" data-tp="arrivage">Arrivage 36 m²</button>
+        </div>
+        <div id="util-bar">
+          <button class="util-btn" id="btn-neons">Néons : ON</button>
+          <button class="util-btn" id="btn-gate">Portail : Ouvert</button>
+          <button class="util-btn" id="btn-view">Vue : 1re Pers.</button>
+        </div>
       </div>
     </div>
 
@@ -275,7 +337,7 @@
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-    // ---- Renderer & Fortnite-style sunny sky ----
+    // ---- Renderer & Daylight Atmosphere (iPhone 16e 60 FPS optimized) ----
     const container = document.getElementById('canvas-container');
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -288,49 +350,89 @@
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x69b8f7);
-    scene.fog = new THREE.Fog(0x88ccff, 58, 135);
+    scene.background = new THREE.Color(0x7cc0f5);
+    scene.fog = new THREE.Fog(0x9bd0f8, 52, 130);
 
-    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 220);
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 200);
 
-    // Bright Fortnite lighting
-    const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x4f7d3a, 1.15);
+    // Exterior Daylight + Sky Hemisphere
+    const hemi = new THREE.HemisphereLight(0xd9eeff, 0x5c646b, 1.05);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfff4dd, 2.1);
-    sun.position.set(35, 52, 28);
+    const sun = new THREE.DirectionalLight(0xfff5e4, 2.15);
+    sun.position.set(24, 38, 26);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.near = 5;
-    sun.shadow.camera.far = 140;
-    const d = 48;
-    sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
-    sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+    sun.shadow.camera.near = 4;
+    sun.shadow.camera.far = 110;
+    const sd = 34;
+    sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+    sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
     sun.shadow.bias = -0.0005;
     scene.add(sun);
 
+    // Interior LED Neon Lighting (Hangar, Meubles, Électronique, Arrivage)
+    const interiorLights = [];
+    const interiorLightDefs = [
+      { pos: [-5.0, 5.4, -4.0],  intensity: 26, dist: 16 },
+      { pos: [ 5.0, 5.4, -4.0],  intensity: 26, dist: 16 },
+      { pos: [-5.0, 5.4, -8.5],  intensity: 26, dist: 16 },
+      { pos: [ 5.0, 5.4, -8.5],  intensity: 26, dist: 16 },
+      { pos: [-14.0, 4.4, -4.5], intensity: 22, dist: 13 }, // 02 Meubles
+      { pos: [-14.0, 3.6, -11.0],intensity: 20, dist: 11 }, // 03 Électronique
+      { pos: [ 7.0, 4.2, -15.0], intensity: 20, dist: 12 }, // 04 Arrivage
+    ];
+    for (const def of interiorLightDefs) {
+      const pl = new THREE.PointLight(0xf6f9ff, def.intensity, def.dist, 1.5);
+      pl.position.set(...def.pos);
+      scene.add(pl);
+      interiorLights.push(pl);
+    }
+
     // ---- Player & Camera state (Blender (x,y,z) -> glTF Three.js (x, z, -y)) ----
     const EYE_HEIGHT = 1.68;
-    const playerPos = new THREE.Vector3(-3.0, EYE_HEIGHT, 16.5);
-    let yaw = 0.0;   // 0 faces -Z (straight into Hangar open sectional door)
-    let pitch = -0.06;
+    const playerPos = new THREE.Vector3(0.0, EYE_HEIGHT, 10.5);
+    let yaw = 0.0;   // 0 faces -Z (straight down driveway into 4m×4m open Hangar shutter)
+    let pitch = -0.05;
+    let thirdPerson = false;
+
+    // Subtle avatar marker shown in Third-Person mode (V)
+    const avatarGroup = new THREE.Group();
+    const avatarBody = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.24, 0.95, 6, 12),
+      new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.55 })
+    );
+    avatarBody.position.y = 0.78;
+    const avatarHead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 12, 12),
+      new THREE.MeshStandardMaterial({ color: 0xf5d0a9, roughness: 0.6 })
+    );
+    avatarHead.position.y = 1.56;
+    avatarGroup.add(avatarBody, avatarHead);
+    avatarGroup.visible = false;
+    scene.add(avatarGroup);
 
     const heldAnchor = new THREE.Object3D();
-    heldAnchor.position.set(0, -0.22, -1.35);
+    heldAnchor.position.set(0, -0.24, -1.25);
     camera.add(heldAnchor);
     scene.add(camera);
 
     // Interactive world references
-    let doorObj = null;
-    let doorOpen = false;
-    let doorAngle = 0;
+    let elecDoorObj = null;
+    let elecDoorOpen = false;
+    let elecDoorBaseRotY = 0;
+    let elecDoorAngle = 0;
 
-    let pistonObj = null;
-    let pistonBaseY = 1.65;
-    let pistonState = 'idle'; // idle | down | up
-    let pistonT = 0;
+    let gateLeftObj = null;
+    let gateRightObj = null;
+    let gateLeftBaseY = 0;
+    let gateRightBaseY = 0;
+    let gateOpen = true; // Open by default so vehicles & players enter freely
+    let gateAngleOffset = 0;
 
-    let workbenchObj = null;
+    let neonsOn = true;
+    const neonMeshes = [];
+
     let inWorkstation = false;
     let savedPlayerPos = new THREE.Vector3();
     let savedYaw = 0, savedPitch = 0;
@@ -338,67 +440,171 @@
     let heldItem = null;
     let heldOriginalParent = null;
     const interactables = [];
-    const grabbables = [];
+    const labeledSet = new Set();
 
     const toastEl = document.getElementById('toast');
+    const zoneBadgeEl = document.getElementById('zone-badge');
+    const labelCounterEl = document.getElementById('label-counter');
+    const btnNeonsEl = document.getElementById('btn-neons');
+    const btnGateEl = document.getElementById('btn-gate');
+    const btnViewEl = document.getElementById('btn-view');
+
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
     }
 
-    // ---- Load real Blender scene (./web/brocantesim.glb) ----
+    function toggleNeons() {
+      neonsOn = !neonsOn;
+      for (let i = 0; i < interiorLights.length; i++) {
+        interiorLights[i].intensity = neonsOn ? interiorLightDefs[i].intensity : 1.5;
+      }
+      for (const m of neonMeshes) {
+        if (m.material && 'emissiveIntensity' in m.material) {
+          m.material.emissiveIntensity = neonsOn ? 1.8 : 0.05;
+        }
+      }
+      btnNeonsEl.textContent = neonsOn ? 'Néons : ON' : 'Néons : OFF';
+      btnNeonsEl.classList.toggle('off', !neonsOn);
+      showToast(neonsOn ? 'Éclairage néons LED allumé' : 'Éclairage néons LED éteint');
+    }
+
+    function toggleGate() {
+      gateOpen = !gateOpen;
+      btnGateEl.textContent = gateOpen ? 'Portail : Ouvert' : 'Portail : Fermé';
+      btnGateEl.classList.toggle('off', !gateOpen);
+      showToast(gateOpen ? 'Portail extérieur ouvert' : 'Portail extérieur fermé');
+    }
+
+    function toggleViewMode() {
+      if (inWorkstation) return;
+      thirdPerson = !thirdPerson;
+      avatarGroup.visible = thirdPerson;
+      btnViewEl.textContent = thirdPerson ? 'Vue : 3e Pers.' : 'Vue : 1re Pers.';
+      showToast(thirdPerson ? 'Vue Troisième Personne (V)' : 'Vue Première Personne (V)');
+    }
+
+    btnNeonsEl.addEventListener('click', (e) => { e.stopPropagation(); toggleNeons(); });
+    btnGateEl.addEventListener('click', (e) => { e.stopPropagation(); toggleGate(); });
+    btnViewEl.addEventListener('click', (e) => { e.stopPropagation(); toggleViewMode(); });
+
+    // ---- Classify interactive objects from the new 730 m² GLB ----
+    function registerInteractable(obj) {
+      const n = obj.name || '';
+      if (!n) return;
+
+      if (n.startsWith('Neon_LED_')) {
+        obj.traverse((c) => { if (c.isMesh) neonMeshes.push(c); });
+        return;
+      }
+      if (n === 'Elec_Porte_Battante') {
+        elecDoorObj = obj;
+        elecDoorBaseRotY = obj.rotation.y;
+        obj.userData.interactType = 'elec_door';
+        obj.userData.label = 'Ouvrir / Fermer Porte Électronique (E)';
+        interactables.push(obj);
+        return;
+      }
+      if (n === 'Ext_Portail_Gauche') {
+        gateLeftObj = obj;
+        gateLeftBaseY = obj.rotation.y;
+        obj.userData.interactType = 'gate';
+        obj.userData.label = 'Ouvrir / Fermer Portail Extérieur (E)';
+        interactables.push(obj);
+        return;
+      }
+      if (n === 'Ext_Portail_Droit') {
+        gateRightObj = obj;
+        gateRightBaseY = obj.rotation.y;
+        obj.userData.interactType = 'gate';
+        obj.userData.label = 'Ouvrir / Fermer Portail Extérieur (E)';
+        interactables.push(obj);
+        return;
+      }
+      if (n === 'Elec_Etabli_Test') {
+        obj.userData.interactType = 'workstation';
+        obj.userData.label = 'Utiliser Établi de Test Électronique (E)';
+        interactables.push(obj);
+        return;
+      }
+
+      // Grabbable boxes, crates, toolboxes, drills
+      if (
+        n.startsWith('Hangar_Carton') ||
+        n.startsWith('Hangar_Caisse') ||
+        n.startsWith('Elec_Carton') ||
+        n.startsWith('Arrivage_CartonBalance') ||
+        n.startsWith('Ext_BoiteOutils') ||
+        n.startsWith('Ext_Perceuse')
+      ) {
+        obj.userData.interactType = 'grabbable';
+        obj.userData.prettyName = n.replace(/_/g, ' ');
+        obj.userData.label = `Attraper ${obj.userData.prettyName} (E)`;
+        interactables.push(obj);
+        return;
+      }
+
+      // Inspectable & labelable retail / warehouse stock
+      const inspectRules = [
+        ['Ext_Velo_', 'Vélo d\'occasion'],
+        ['Ext_Trottinette_', 'Trottinette adulte / électrique'],
+        ['Ext_StandQuincaillerie_', 'Stand Quincaillerie & Outils'],
+        ['Ext_BacBec_', 'Bac à visserie / boulonnerie'],
+        ['Ext_TableJardin_', 'Table de jardin brocante'],
+        ['Ext_Buffet_', 'Buffet en bois'],
+        ['Ext_Fauteuil_', 'Fauteuil d\'extérieur'],
+        ['Ext_EtagereExpo_', 'Étagère d\'exposition'],
+        ['Canape_', 'Canapé 3 places tissu'],
+        ['Armoire_Chene_', 'Armoire en chêne massif'],
+        ['Table_Massive_', 'Table en bois massif'],
+        ['Commode_', 'Commode à tiroirs'],
+        ['Chaise_Pile', 'Lot de chaises empilées'],
+        ['Elec_TV_', 'Écran TV / Moniteur'],
+        ['Elec_Moniteur_', 'Moniteur PC'],
+        ['Elec_TourPC_', 'Tour PC reconditionnée'],
+        ['Elec_ConsoleRetro_', 'Console rétro'],
+        ['Arrivage_Transpalette', 'Transpalette manuel'],
+        ['Arrivage_Balance_Sol', 'Balance au sol (Arrivage)'],
+        ['Arrivage_CartonsFilmes_', 'Palette filmée (Arrivage)'],
+      ];
+
+      for (const [prefix, title] of inspectRules) {
+        if (n.startsWith(prefix)) {
+          obj.userData.interactType = 'inspect';
+          obj.userData.prettyName = title;
+          obj.userData.label = `Inspecter / Étiqueter : ${title} (E)`;
+          interactables.push(obj);
+          return;
+        }
+      }
+    }
+
+    // ---- Load new 730 m² Blender scene (cache-busted URL) ----
     const loader = new GLTFLoader();
     const loaderFill = document.getElementById('loader-fill');
     const loadingText = document.getElementById('loading-text');
     const loadingOverlay = document.getElementById('loading');
 
     loader.load(
-      './web/brocantesim.glb',
+      './web/brocantesim.glb?v=730m2',
       (gltf) => {
         const root = gltf.scene;
         root.traverse((obj) => {
           if (obj.isMesh) {
-            obj.castShadow = !obj.name.startsWith('SM_SolTerrain');
+            const nm = obj.name || '';
+            const isGround = nm.includes('Dalle') || nm.includes('Sol') || nm.includes('Enrobe') || nm.includes('Marquage');
+            obj.castShadow = !isGround;
             obj.receiveShadow = true;
-            if (obj.material) {
-              obj.material.roughness = obj.material.roughness ?? 0.65;
-            }
           }
-          const n = obj.name || '';
-          if (n.startsWith('SM_PorteAtelier')) {
-            doorObj = obj;
-            obj.userData.interactType = 'door';
-            obj.userData.label = 'Ouvrir / Fermer Porte Atelier (E)';
-            interactables.push(obj);
-          } else if (n.startsWith('SM_Compacteur_Piston')) {
-            pistonObj = obj;
-            pistonBaseY = obj.position.y;
-            obj.userData.interactType = 'compactor';
-            obj.userData.label = 'Activer Compacteur (E)';
-            interactables.push(obj);
-          } else if (n.startsWith('SM_Compacteur')) {
-            obj.userData.interactType = 'compactor';
-            obj.userData.label = 'Activer Compacteur (E)';
-            interactables.push(obj);
-          } else if (n.startsWith('SM_EtabliAntistatique') || n.startsWith('SM_PriseTestMurale')) {
-            if (n.startsWith('SM_EtabliAntistatique')) workbenchObj = obj;
-            obj.userData.interactType = 'workstation';
-            obj.userData.label = 'Utiliser Établi Électronique (E)';
-            interactables.push(obj);
-          } else if (n.startsWith('SM_BacPlastique') || n.startsWith('Inst_Bac')) {
-            obj.userData.interactType = 'grabbable';
-            obj.userData.label = 'Attraper Bac (E)';
-            interactables.push(obj);
-            grabbables.push(obj);
-          }
+          registerInteractable(obj);
         });
         scene.add(root);
         loaderFill.style.width = '100%';
-        setTimeout(() => loadingOverlay.classList.add('hidden'), 200);
-        showToast('BrocanteSim prêt ! ZQSD + Flèches + E / A');
+        setTimeout(() => loadingOverlay.classList.add('hidden'), 220);
+        showToast('Complexe 730 m² prêt ! 5 zones explorables');
       },
       (xhr) => {
         if (xhr.total > 0) {
@@ -408,11 +614,11 @@
       },
       (err) => {
         console.error(err);
-        loadingText.textContent = 'Erreur de chargement de web/brocantesim.glb : ' + err.message;
+        loadingText.textContent = 'Erreur de chargement de web/brocantesim.glb : ' + (err?.message || err);
       }
     );
 
-    // ---- Keyboard Controls (ZQSD + Arrows + E + A + Mouse) ----
+    // ---- Keyboard Controls (ZQSD + Arrows + E + A + V + N + Mouse) ----
     const keys = {};
     window.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
@@ -422,6 +628,8 @@
       if (!keys[k]) {
         if (k === 'e') triggerInteract();
         if (k === 'a') triggerCancelOrDrop();
+        if (k === 'v') toggleViewMode();
+        if (k === 'n') toggleNeons();
       }
       keys[k] = true;
     });
@@ -429,7 +637,7 @@
       keys[e.key.toLowerCase()] = false;
     });
 
-    // Optional Mouse Look (Pointer Lock on canvas click OR mouse drag)
+    // Mouse Look (Drag OR Double-Click PointerLock)
     let isMouseDragging = false;
     let lastMouseX = 0, lastMouseY = 0;
     renderer.domElement.addEventListener('mousedown', (e) => {
@@ -442,13 +650,13 @@
       if (inWorkstation) return;
       if (document.pointerLockElement === renderer.domElement) {
         yaw -= e.movementX * 0.0024;
-        pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0024, -1.35, 1.35);
+        pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0024, -1.32, 1.32);
       } else if (isMouseDragging) {
         const dx = e.clientX - lastMouseX;
         const dy = e.clientY - lastMouseY;
         lastMouseX = e.clientX; lastMouseY = e.clientY;
         yaw -= dx * 0.0045;
-        pitch = THREE.MathUtils.clamp(pitch - dy * 0.0045, -1.35, 1.35);
+        pitch = THREE.MathUtils.clamp(pitch - dy * 0.0045, -1.32, 1.32);
       }
     });
     renderer.domElement.addEventListener('dblclick', () => {
@@ -459,7 +667,7 @@
 
     // ---- Mobile Multi-Touch Controls (iPhone 16e: Left stick, Right drag + 3D Tap) ----
     const stickKnob = document.getElementById('stick-knob');
-    const STICK_MAX = 48;
+    const STICK_MAX = 46;
     let leftTouchId = null, leftStartX = 0, leftStartY = 0;
     let rightTouchId = null, rightLastX = 0, rightLastY = 0, rightTotalDrag = 0;
     const touchMove = { x: 0, y: 0 };
@@ -496,7 +704,7 @@
           rightTotalDrag += Math.hypot(dx, dy);
           if (!inWorkstation) {
             yaw -= dx * 0.0055;
-            pitch = THREE.MathUtils.clamp(pitch - dy * 0.0055, -1.35, 1.35);
+            pitch = THREE.MathUtils.clamp(pitch - dy * 0.0055, -1.32, 1.32);
           }
         }
       }
@@ -510,7 +718,6 @@
           stickKnob.style.transform = 'translate(0px, 0px)';
         } else if (t.identifier === rightTouchId) {
           rightTouchId = null;
-          // Direct 3D touch tap via Raycast!
           if (rightTotalDrag < 16) {
             interactAtClientPoint(t.clientX, t.clientY);
           }
@@ -520,16 +727,16 @@
     renderer.domElement.addEventListener('touchend', handleTouchEnd, { passive: false });
     renderer.domElement.addEventListener('touchcancel', handleTouchEnd, { passive: false });
 
-    // On-screen buttons
     document.getElementById('btn-interact').addEventListener('click', (e) => { e.stopPropagation(); triggerInteract(); });
     document.getElementById('btn-cancel').addEventListener('click', (e) => { e.stopPropagation(); triggerCancelOrDrop(); });
 
-    // Quick teleport buttons to explore every zone
+    // ---- 5 Zone Quick Teleports (Exact Three.js coordinates of 730 m² complex) ----
     const TP_SPOTS = {
-      entree:     { pos: [-3.0, EYE_HEIGHT, 15.5], yaw: 0.0, pitch: -0.05, label: 'Entrée Hangar' },
-      compacteur: { pos: [ 1.2, EYE_HEIGHT,  4.5], yaw: -1.55, pitch: -0.10, label: 'Zone Compacteur' },
-      atelier:    { pos: [14.6, EYE_HEIGHT, -4.3], yaw: -0.35, pitch: -0.12, label: 'Atelier Électronique' },
-      cour:       { pos: [-22.5, EYE_HEIGHT, 11.0], yaw: 0.0, pitch: -0.06, label: 'Cour Extérieure' },
+      cour:     { pos: [  0.0, EYE_HEIGHT,  10.5], yaw:  0.00, pitch: -0.05, label: '05 · Cour Extérieure (350 m²)' },
+      hangar:   { pos: [  0.0, EYE_HEIGHT,  -2.5], yaw:  0.00, pitch: -0.04, label: '01 · Hangar Principal (240 m²)' },
+      meubles:  { pos: [-12.2, EYE_HEIGHT,  -3.5], yaw:  0.55, pitch: -0.06, label: '02 · Stockage Meubles (72 m²)' },
+      electro:  { pos: [-13.5, EYE_HEIGHT, -10.5], yaw: -0.55, pitch: -0.08, label: '03 · Stockage Électronique (32 m²)' },
+      arrivage: { pos: [  7.0, EYE_HEIGHT, -13.8], yaw:  0.00, pitch: -0.08, label: '04 · Arrivage & Quai (36 m²)' },
     };
     document.querySelectorAll('.tp-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -538,14 +745,23 @@
         if (!spot) return;
         playerPos.set(...spot.pos);
         yaw = spot.yaw; pitch = spot.pitch;
-        showToast('Téléporté : ' + spot.label);
+        showToast('Zone : ' + spot.label);
       });
     });
+
+    function detectZoneName(x, z) {
+      if (x >= -14.5 && x <= 11.5 && z >= 0.0 && z <= 14.8) return '05 · Cour Extérieure (350 m²)';
+      if (x >= -10.0 && x <= 10.0 && z >= -12.0 && z < 0.0) return '01 · Hangar Principal (240 m²)';
+      if (x >= -18.2 && x < -10.0 && z >= -9.0 && z < 0.0) return '02 · Stockage Meubles (72 m²)';
+      if (x >= -18.2 && x < -10.0 && z >= -13.2 && z < -9.0) return '03 · Stockage Électronique (32 m²)';
+      if (x >= 3.8 && x <= 10.2 && z >= -20.8 && z < -12.0) return '04 · Arrivage & Quai (36 m²)';
+      return 'Périmètre Extérieur';
+    }
 
     // ---- Raycast & Interactions (E / A / Direct 3D Touch) ----
     const raycaster = new THREE.Raycaster();
 
-    function findInteractableTarget(ndcX, ndcY, maxDist = 5.0) {
+    function findInteractableTarget(ndcX, ndcY, maxDist = 5.5) {
       raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
       raycaster.far = maxDist;
       const hits = raycaster.intersectObjects(interactables, true);
@@ -563,18 +779,16 @@
 
     function executeInteraction(target) {
       if (!target) return false;
-      const type = target.obj.userData.interactType;
-      if (type === 'door') {
-        doorOpen = !doorOpen;
-        showToast(doorOpen ? 'Porte Atelier ouverte' : 'Porte Atelier fermée');
+      const obj = target.obj;
+      const type = obj.userData.interactType;
+
+      if (type === 'elec_door') {
+        elecDoorOpen = !elecDoorOpen;
+        showToast(elecDoorOpen ? 'Porte Stockage Électronique ouverte' : 'Porte Stockage Électronique fermée');
         return true;
       }
-      if (type === 'compactor') {
-        if (pistonState === 'idle') {
-          pistonState = 'down';
-          pistonT = 0;
-          showToast('Compacteur activé !');
-        }
+      if (type === 'gate') {
+        toggleGate();
         return true;
       }
       if (type === 'workstation') {
@@ -582,12 +796,24 @@
         return true;
       }
       if (type === 'grabbable' && !heldItem) {
-        heldItem = target.obj;
+        heldItem = obj;
         heldOriginalParent = heldItem.parent;
         heldAnchor.attach(heldItem);
         heldItem.position.set(0, 0, 0);
         heldItem.rotation.set(0, 0, 0);
-        showToast('Bac attrapé (E pour poser, A pour lâcher)');
+        showToast(`Attrapé : ${obj.userData.prettyName} (E poser / A lâcher)`);
+        return true;
+      }
+      if (type === 'inspect') {
+        const key = obj.uuid;
+        if (!labeledSet.has(key)) {
+          labeledSet.add(key);
+          obj.userData.label = `[ÉTIQUETÉ] ${obj.userData.prettyName}`;
+          labelCounterEl.textContent = `Étiquetés : ${labeledSet.size}`;
+          showToast(`Étiqueté : ${obj.userData.prettyName} ✓`);
+        } else {
+          showToast(`Déjà étiqueté : ${obj.userData.prettyName}`);
+        }
         return true;
       }
       return false;
@@ -599,11 +825,11 @@
       savedPlayerPos.copy(playerPos);
       savedYaw = yaw; savedPitch = pitch;
       if (document.pointerLockElement) document.exitPointerLock();
-      // Position camera nicely over the blue ESD antistatic workbench (Blender (15.6, 6.25, 0.08) -> Three (15.6, 0.08, -6.25))
-      playerPos.set(15.6, 1.55, -5.05);
+      // Position camera cleanly in front of Elec_Etabli_Test (-11.75, 0.12, -12.25)
+      playerPos.set(-11.75, 1.55, -10.95);
       yaw = 0.0;
-      pitch = -0.45;
-      showToast('Mode Établi Électronique — A pour quitter');
+      pitch = -0.40;
+      showToast('Poste de test électronique actif — A pour quitter');
     }
 
     function exitWorkstation() {
@@ -611,7 +837,7 @@
       inWorkstation = false;
       playerPos.copy(savedPlayerPos);
       yaw = savedYaw; pitch = savedPitch;
-      showToast('Sortie du poste de travail');
+      showToast('Sortie du poste de test');
     }
 
     function dropHeldItem(tossForward = false) {
@@ -626,7 +852,7 @@
       if (tossForward) {
         worldPos.addScaledVector(fwd, 0.9);
       }
-      worldPos.y = Math.max(0.12, worldPos.y - 0.8);
+      worldPos.y = Math.max(0.14, worldPos.y - 0.78);
       item.position.copy(worldPos);
       item.rotation.set(0, yaw, 0);
       showToast(tossForward ? 'Objet lâché / jeté' : 'Objet posé');
@@ -634,10 +860,10 @@
 
     function triggerInteract() {
       if (inWorkstation) {
-        showToast('Test sur établi effectué ! (A pour quitter)');
+        showToast('Diagnostic électronique OK ✓ (A pour quitter)');
         return;
       }
-      const hit = findInteractableTarget(0, 0, 5.0);
+      const hit = findInteractableTarget(0, 0, 5.5);
       if (hit && hit.obj.userData.interactType !== 'grabbable') {
         executeInteraction(hit);
         return;
@@ -662,7 +888,7 @@
     function interactAtClientPoint(clientX, clientY) {
       const ndcX = (clientX / window.innerWidth) * 2 - 1;
       const ndcY = -(clientY / window.innerHeight) * 2 + 1;
-      const hit = findInteractableTarget(ndcX, ndcY, 8.0);
+      const hit = findInteractableTarget(ndcX, ndcY, 8.5);
       if (hit) executeInteraction(hit);
     }
 
@@ -672,21 +898,22 @@
     const btnInteractEl = document.getElementById('btn-interact');
 
     const clock = new THREE.Clock();
-    const MOVE_SPEED = 7.2;
+    const MOVE_SPEED = 6.8;
     const ARROW_LOOK_SPEED = 1.95;
+    let lastZoneText = '';
 
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
 
-      // 1) Arrow Keys Camera Rotation (in addition to Mouse & Touch)
       if (!inWorkstation) {
+        // 1) Arrow Keys Camera Look
         if (keys['arrowleft'])  yaw += ARROW_LOOK_SPEED * dt;
         if (keys['arrowright']) yaw -= ARROW_LOOK_SPEED * dt;
-        if (keys['arrowup'])    pitch = THREE.MathUtils.clamp(pitch + ARROW_LOOK_SPEED * dt, -1.35, 1.35);
-        if (keys['arrowdown'])  pitch = THREE.MathUtils.clamp(pitch - ARROW_LOOK_SPEED * dt, -1.35, 1.35);
+        if (keys['arrowup'])    pitch = THREE.MathUtils.clamp(pitch + ARROW_LOOK_SPEED * dt, -1.32, 1.32);
+        if (keys['arrowdown'])  pitch = THREE.MathUtils.clamp(pitch - ARROW_LOOK_SPEED * dt, -1.32, 1.32);
 
-        // 2) Movement: ZQSD + Left Virtual Thumbstick combined without conflict
+        // 2) ZQSD + Left Virtual Stick Movement (simultaneous without conflict)
         let moveFwd = (keys['z'] ? 1 : 0) - (keys['s'] ? 1 : 0) + touchMove.y;
         let moveRight = (keys['d'] ? 1 : 0) - (keys['q'] ? 1 : 0) + touchMove.x;
         const len = Math.hypot(moveFwd, moveRight);
@@ -696,50 +923,65 @@
           const sinY = Math.sin(yaw), cosY = Math.cos(yaw);
           playerPos.x += (-sinY * moveFwd + cosY * moveRight) * MOVE_SPEED * dt;
           playerPos.z += (-cosY * moveFwd - sinY * moveRight) * MOVE_SPEED * dt;
-          playerPos.x = THREE.MathUtils.clamp(playerPos.x, -47, 47);
-          playerPos.z = THREE.MathUtils.clamp(playerPos.z, -47, 47);
+          playerPos.x = THREE.MathUtils.clamp(playerPos.x, -23.5, 16.5);
+          playerPos.z = THREE.MathUtils.clamp(playerPos.z, -23.5, 20.5);
         }
       }
 
-      // Apply camera transform
-      camera.position.copy(playerPos);
+      // Apply Camera Transform (First-Person OR Third-Person hybrid)
       camera.rotation.order = 'YXZ';
       camera.rotation.y = yaw;
       camera.rotation.x = pitch;
 
-      // 3) Animate SM_PorteAtelier smoothly around hinge pivot
-      if (doorObj) {
-        const targetAng = doorOpen ? Math.PI * 0.52 : 0.0;
-        doorAngle = THREE.MathUtils.lerp(doorAngle, targetAng, Math.min(1, dt * 7));
-        doorObj.rotation.y = doorAngle;
+      if (thirdPerson && !inWorkstation) {
+        avatarGroup.position.set(playerPos.x, 0.08, playerPos.z);
+        avatarGroup.rotation.y = yaw;
+        const backDist = 3.2;
+        const sinY = Math.sin(yaw), cosY = Math.cos(yaw);
+        camera.position.set(
+          playerPos.x + sinY * backDist,
+          playerPos.y + 0.85 - Math.sin(pitch) * 1.4,
+          playerPos.z + cosY * backDist
+        );
+      } else {
+        camera.position.copy(playerPos);
       }
 
-      // 4) Animate SM_Compacteur_Piston hydraulic stroke
-      if (pistonObj && pistonState !== 'idle') {
-        pistonT += dt;
-        if (pistonState === 'down') {
-          const p = Math.min(1, pistonT / 0.85);
-          pistonObj.position.y = pistonBaseY - 0.92 * p;
-          if (p >= 1) { pistonState = 'up'; pistonT = 0; }
-        } else if (pistonState === 'up') {
-          const p = Math.min(1, pistonT / 0.95);
-          pistonObj.position.y = (pistonBaseY - 0.92) + 0.92 * p;
-          if (p >= 1) { pistonObj.position.y = pistonBaseY; pistonState = 'idle'; }
-        }
+      // Live Zone Badge
+      const curZone = detectZoneName(playerPos.x, playerPos.z);
+      if (curZone !== lastZoneText) {
+        lastZoneText = curZone;
+        zoneBadgeEl.textContent = curZone;
       }
 
-      // 5) Contextual prompt update
+      // 3) Smoothly animate Electronics Security Door
+      if (elecDoorObj) {
+        const targetAng = elecDoorOpen ? Math.PI * 0.52 : 0.0;
+        elecDoorAngle = THREE.MathUtils.lerp(elecDoorAngle, targetAng, Math.min(1, dt * 7));
+        elecDoorObj.rotation.y = elecDoorBaseRotY + elecDoorAngle;
+      }
+
+      // 4) Smoothly animate Exterior Double Gate
+      if (gateLeftObj || gateRightObj) {
+        const targetOffset = gateOpen ? 0.0 : Math.PI * 0.48;
+        gateAngleOffset = THREE.MathUtils.lerp(gateAngleOffset, targetOffset, Math.min(1, dt * 5));
+        if (gateLeftObj)  gateLeftObj.rotation.y  = gateLeftBaseY  + gateAngleOffset;
+        if (gateRightObj) gateRightObj.rotation.y = gateRightBaseY - gateAngleOffset;
+      }
+
+      // 5) Contextual Interaction Prompt
       let prompt = '';
       if (inWorkstation) {
-        prompt = 'Établi actif — Quitter (A)';
+        prompt = 'Poste Électronique actif — Tester (E) / Quitter (A)';
       } else {
-        const hit = findInteractableTarget(0, 0, 5.0);
+        const hit = findInteractableTarget(0, 0, 5.5);
         if (hit && hit.obj.userData.label) {
           prompt = hit.obj.userData.label;
         } else if (heldItem) {
           prompt = 'Poser (E) / Lâcher (A)';
         }
       }
+
       if (prompt) {
         promptEl.textContent = prompt;
         promptEl.classList.add('visible');
