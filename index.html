@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -337,6 +340,27 @@
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+    // ---- Permanent Anti-Cache Auto-Updater (bypasses GitHub Pages 10-min cache) ----
+    const APP_VERSION = '730m2-20261213-2';
+    let resolvedGlbUrl = `./web/brocantesim.glb?v=${APP_VERSION}`;
+    if (window.location.search.includes('v=')) {
+      try { window.history.replaceState(null, '', window.location.pathname); } catch (_) {}
+    }
+    try {
+      const vRes = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (vRes.ok) {
+        const vData = await vRes.json();
+        if (vData.glb) resolvedGlbUrl = vData.glb;
+        if (vData.version && vData.version !== APP_VERSION) {
+          if (sessionStorage.getItem('brocante_reloaded_for') !== vData.version) {
+            sessionStorage.setItem('brocante_reloaded_for', vData.version);
+            window.location.replace(`${window.location.pathname}?v=${encodeURIComponent(vData.version)}`);
+            await new Promise(() => {});
+          }
+        }
+      }
+    } catch (_) {}
+
     // ---- Renderer & Daylight Atmosphere (iPhone 16e 60 FPS optimized) ----
     const container = document.getElementById('canvas-container');
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -589,7 +613,7 @@
     const loadingOverlay = document.getElementById('loading');
 
     loader.load(
-      './web/brocantesim.glb?v=730m2',
+      resolvedGlbUrl,
       (gltf) => {
         const root = gltf.scene;
         root.traverse((obj) => {
