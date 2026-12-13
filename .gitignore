@@ -1,9 +1,9 @@
 # Unreal Engine 5
 Binaries/
-DerivedDataCache/
+Build/
 Intermediate/
 Saved/
-Build/
+DerivedDataCache/
 Platforms/*/Binaries/
 Platforms/*/Intermediate/
 Plugins/*/Binaries/
