@@ -19,7 +19,7 @@
     }
     #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; }
 
-    /* Minimal iPhone 16e Safe-Area HUD (zero clutter) */
+    /* 100% Clean Diegetic HUD (iPhone 16e Safe-Area, zero keyboard help banner) */
     #hud {
       position: fixed; inset: 0;
       padding:
@@ -33,78 +33,62 @@
     }
 
     #top-bar {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      gap: 8px; flex-wrap: wrap;
+      display: flex; justify-content: flex-end; align-items: flex-start;
+      gap: 6px; pointer-events: auto;
     }
 
-    .zone-chip {
-      background: rgba(14, 20, 30, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #f1f5f9;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 12px; font-weight: 700;
-      letter-spacing: 0.2px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+    #tp-bar {
+      display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end;
     }
 
-    #controls-row {
-      display: flex; flex-direction: column; align-items: flex-end;
-      gap: 5px; pointer-events: auto;
-    }
-    #tp-bar, #util-bar { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-
-    .tp-btn, .util-btn {
-      background: rgba(16, 24, 36, 0.78);
+    .tp-btn {
+      background: rgba(15, 23, 36, 0.64);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       color: #f1f5f9;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 8px;
-      padding: 5px 9px;
+      padding: 5px 8px;
       font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .tp-btn.accent { border-color: rgba(249, 115, 22, 0.7); background: rgba(124, 45, 18, 0.82); }
-    .util-btn.off  { opacity: 0.6; }
-    .tp-btn:active, .util-btn:active { transform: scale(0.95); }
+    .tp-btn.accent { border-color: rgba(249, 115, 22, 0.65); background: rgba(124, 45, 18, 0.72); }
+    .tp-btn:active { transform: scale(0.95); }
 
-    /* Purely diegetic center crosshair */
+    /* Subtle diegetic center reticle */
     #crosshair {
       position: fixed; top: 50%; left: 50%;
-      width: 8px; height: 8px; margin: -4px 0 0 -4px;
+      width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1.5px solid rgba(15, 23, 42, 0.75);
+      background: rgba(255, 255, 255, 0.82);
+      border: 1.5px solid rgba(15, 23, 42, 0.7);
       pointer-events: none; z-index: 9;
       transition: transform 0.12s ease, background 0.12s ease;
     }
-    #crosshair.active { transform: scale(1.75); background: #22c55e; border-color: #fff; }
+    #crosshair.active { transform: scale(1.8); background: #22c55e; border-color: #fff; }
 
     #bottom-bar { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; }
 
     #stick-base {
-      width: 118px; height: 118px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.34);
+      width: 116px; height: 116px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.30);
       border: 2px solid rgba(255, 255, 255, 0.24);
       position: relative; display: flex; align-items: center; justify-content: center;
       pointer-events: none;
     }
     #stick-knob {
-      width: 48px; height: 48px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.72);
+      width: 46px; height: 46px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.74);
       border: 2px solid rgba(255, 255, 255, 0.92);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
       transform: translate(0px, 0px);
     }
 
     #action-buttons { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: auto; }
     .action-btn {
-      min-width: 146px; padding: 11px 15px; border-radius: 13px;
+      min-width: 138px; padding: 11px 14px; border-radius: 13px;
       border: 2px solid rgba(255, 255, 255, 0.28);
-      color: #fff; font-size: 13.5px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.28);
+      color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.26);
     }
     .action-btn:active { transform: scale(0.95); }
     #btn-interact { background: linear-gradient(180deg, #27d968, #15803d); }
@@ -118,15 +102,14 @@
     }
     #loading.hidden { opacity: 0; pointer-events: none; }
     #loading h1 { margin: 0 0 8px; font-size: 24px; }
-    #loading p  { margin: 0; opacity: 0.82; font-size: 13px; max-width: 440px; }
-    .loader-bar { width: 240px; height: 8px; background: rgba(255,255,255,0.18); border-radius: 999px; margin-top: 16px; overflow: hidden; }
+    .loader-bar { width: 220px; height: 7px; background: rgba(255,255,255,0.18); border-radius: 999px; margin-top: 14px; overflow: hidden; }
     .loader-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #f59e0b, #22c55e); transition: width 0.2s ease; }
 
     @media (max-width: 720px) {
-      .tp-btn, .util-btn { font-size: 10px; padding: 5px 7px; }
-      .action-btn { min-width: 128px; padding: 10px 12px; font-size: 12.5px; }
-      #stick-base { width: 104px; height: 104px; }
-      #stick-knob { width: 42px; height: 42px; }
+      .tp-btn { font-size: 10px; padding: 4px 6px; }
+      .action-btn { min-width: 122px; padding: 10px 12px; font-size: 12px; }
+      #stick-base { width: 102px; height: 102px; }
+      #stick-knob { width: 40px; height: 40px; }
     }
   </style>
   <script type="importmap">
@@ -141,7 +124,6 @@
 <body>
   <div id="loading">
     <h1>BrocanteSim</h1>
-    <p id="loading-text">Chargement des bâtiments Blender, Landscape 1 km² et végétation feuillue...</p>
     <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
   </div>
 
@@ -150,31 +132,22 @@
 
   <div id="hud">
     <div id="top-bar">
-      <div class="zone-chip" id="zone-badge">Cour Extérieure (350 m²)</div>
-      <div id="controls-row">
-        <div id="tp-bar">
-          <button class="tp-btn" data-tp="cour">Cour</button>
-          <button class="tp-btn" data-tp="hangar">Hangar</button>
-          <button class="tp-btn" data-tp="meubles">Meubles</button>
-          <button class="tp-btn" data-tp="electro">Électro</button>
-          <button class="tp-btn" data-tp="arrivage">Arrivage</button>
-          <button class="tp-btn accent" data-tp="parcelle">3 000 m²</button>
-          <button class="tp-btn" data-tp="nature">Campagne</button>
-        </div>
-        <div id="util-bar">
-          <button class="util-btn" id="btn-neons">Néons</button>
-          <button class="util-btn" id="btn-gate">Portail</button>
-          <button class="util-btn" id="btn-lock">Verrou</button>
-          <button class="util-btn" id="btn-view">1re/3e</button>
-        </div>
+      <div id="tp-bar">
+        <button class="tp-btn" data-tp="cour">Cour</button>
+        <button class="tp-btn" data-tp="hangar">Hangar</button>
+        <button class="tp-btn" data-tp="meubles">Meubles</button>
+        <button class="tp-btn" data-tp="electro">Électro</button>
+        <button class="tp-btn" data-tp="arrivage">Arrivage</button>
+        <button class="tp-btn accent" data-tp="parcelle">3 000 m²</button>
+        <button class="tp-btn" data-tp="nature">Campagne</button>
       </div>
     </div>
 
     <div id="bottom-bar">
       <div id="stick-base"><div id="stick-knob"></div></div>
       <div id="action-buttons">
-        <button class="action-btn" id="btn-cancel">Quitter / Lâcher (A)</button>
-        <button class="action-btn" id="btn-interact">Interagir (E)</button>
+        <button class="action-btn" id="btn-cancel">Quitter / Lâcher</button>
+        <button class="action-btn" id="btn-interact">Interagir</button>
       </div>
     </div>
   </div>
@@ -184,7 +157,7 @@
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
     // ---- Permanent Anti-Cache Auto-Updater ----
-    const APP_VERSION = 'landscape-foliage-v1';
+    const APP_VERSION = 'natural-grass-v1';
     let buildingGlbUrl = `./web/brocantesim.glb?v=${APP_VERSION}`;
     let foliageGlbUrl  = `./web/foliage_pack.glb?v=${APP_VERSION}`;
     if (window.location.search.includes('v=')) {
@@ -216,14 +189,43 @@
       };
     }
 
-    // ---- Realistic PBR Textures (Buildings, Concrete, Corrugated Steel, Wood, Asphalt, Terrain, Wire Mesh) ----
-    function makePBRTextureSet(kind, rx = 1, ry = 1) {
+    // ---- Convert Grayscale Height Canvas -> Crisp Tangent-Space Normal Map ----
+    function heightCanvasToNormalTexture(heightCanvas, strength = 3.2, rx = 1, ry = 1) {
+      const S = heightCanvas.width;
+      const src = heightCanvas.getContext('2d').getImageData(0, 0, S, S).data;
+      const out = document.createElement('canvas'); out.width = S; out.height = S;
+      const octx = out.getContext('2d');
+      const img = octx.createImageData(S, S);
+      const dst = img.data;
+      const hAt = (x, y) => src[(((y & (S - 1)) * S) + (x & (S - 1))) * 4] / 255.0;
+      for (let y = 0; y < S; y++) {
+        for (let x = 0; x < S; x++) {
+          const dx = (hAt(x + 1, y) - hAt(x - 1, y)) * strength;
+          const dy = (hAt(x, y + 1) - hAt(x, y - 1)) * strength;
+          const inv = 1.0 / Math.sqrt(dx * dx + dy * dy + 1.0);
+          const idx = (y * S + x) * 4;
+          dst[idx]     = Math.round(((-dx * inv) * 0.5 + 0.5) * 255);
+          dst[idx + 1] = Math.round(((-dy * inv) * 0.5 + 0.5) * 255);
+          dst[idx + 2] = Math.round(((inv) * 0.5 + 0.5) * 255);
+          dst[idx + 3] = 255;
+        }
+      }
+      octx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(out);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(rx, ry);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    // ---- High-Detail PBR Textures (Albedo + Real Tangent-Space NormalMap!) ----
+    function makePBRTextureSet(kind, rx = 1, ry = 1, nStrength = 3.2) {
       const S = 512;
       const cCol = document.createElement('canvas'); cCol.width = S; cCol.height = S;
-      const cBmp = document.createElement('canvas'); cBmp.width = S; cBmp.height = S;
-      const ctx = cCol.getContext('2d'), btx = cBmp.getContext('2d');
-      const rng = mulberry32(kind.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 17));
-      btx.fillStyle = '#808080'; btx.fillRect(0, 0, S, S);
+      const cHgt = document.createElement('canvas'); cHgt.width = S; cHgt.height = S;
+      const ctx = cCol.getContext('2d'), htx = cHgt.getContext('2d');
+      const rng = mulberry32(kind.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 23));
+      htx.fillStyle = '#808080'; htx.fillRect(0, 0, S, S);
 
       const specks = (n, cols, minR, maxR, a = 0.35) => {
         for (let i = 0; i < n; i++) {
@@ -231,49 +233,57 @@
           ctx.globalAlpha = a * (0.5 + rng() * 0.5);
           ctx.fillStyle = cols[(rng() * cols.length) | 0];
           ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-          const b = 90 + ((rng() * 140) | 0);
-          btx.globalAlpha = 0.4; btx.fillStyle = `rgb(${b},${b},${b})`;
-          btx.beginPath(); btx.arc(x, y, r, 0, Math.PI * 2); btx.fill();
+          const b = 55 + ((rng() * 190) | 0);
+          htx.globalAlpha = 0.45; htx.fillStyle = `rgb(${b},${b},${b})`;
+          htx.beginPath(); htx.arc(x, y, r, 0, Math.PI * 2); htx.fill();
         }
-        ctx.globalAlpha = 1; btx.globalAlpha = 1;
+        ctx.globalAlpha = 1; htx.globalAlpha = 1;
       };
 
-      if (kind === 'grass') {
-        ctx.fillStyle = '#3d5e26'; ctx.fillRect(0, 0, S, S);
-        specks(280, ['#2d491c', '#4b6e2c', '#576b2f', '#3a4e24', '#637435'], 12, 44, 0.30);
-        for (let i = 0; i < 4200; i++) {
-          const x = rng() * S, y = rng() * S, l = 5 + rng() * 11, a = (rng() - 0.5) * 0.8;
-          ctx.strokeStyle = rng() > 0.35 ? '#487029' : (rng() > 0.5 ? '#2d4b1b' : '#6c8036');
-          ctx.lineWidth = 1.2;
+      if (kind === 'grass_fine') {
+        // Sharp high-frequency grass blades + earth soil pockets
+        ctx.fillStyle = '#47692b'; ctx.fillRect(0, 0, S, S);
+        specks(160, ['#3c5525', '#587833', '#69573b', '#4d662d'], 6, 20, 0.34);
+        for (let i = 0; i < 6500; i++) {
+          const x = rng() * S, y = rng() * S, l = 4 + rng() * 11, a = (rng() - 0.5) * 1.1;
+          ctx.strokeStyle = rng() > 0.35 ? '#5c8433' : (rng() > 0.5 ? '#35541f' : '#859843');
+          ctx.lineWidth = 1.25;
           ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(a)*l, y - Math.cos(a)*l); ctx.stroke();
+          htx.strokeStyle = rng() > 0.45 ? '#d8d8d8' : '#404040';
+          htx.lineWidth = 1.3;
+          htx.beginPath(); htx.moveTo(x, y); htx.lineTo(x + Math.sin(a)*l, y - Math.cos(a)*l); htx.stroke();
         }
+      } else if (kind === 'macro_terrain') {
+        // Large-scale organic meadow/earth/clover hue modulation (breaks all tiling!)
+        ctx.fillStyle = '#d4d8c8'; ctx.fillRect(0, 0, S, S);
+        specks(140, ['#9aa684', '#c9c09d', '#7d9268', '#b5a27d', '#e0dfbe', '#8fa372'], 28, 95, 0.38);
       } else if (kind === 'gravel') {
-        ctx.fillStyle = '#7e7970'; ctx.fillRect(0, 0, S, S);
-        specks(240, ['#6b675f', '#938e84'], 12, 36, 0.35);
-        specks(3600, ['#b3aea4', '#58554f', '#9c968b', '#c7c2b7'], 1.2, 4.2, 0.65);
+        ctx.fillStyle = '#807b72'; ctx.fillRect(0, 0, S, S);
+        specks(240, ['#6c6860', '#969187'], 10, 32, 0.35);
+        specks(4200, ['#bab5ab', '#56534d', '#a09a8f', '#ccc7bc'], 1.2, 4.0, 0.70);
       } else if (kind === 'asphalt') {
         ctx.fillStyle = '#2a2d30'; ctx.fillRect(0, 0, S, S);
-        specks(220, ['#212427', '#36393e'], 14, 44, 0.40);
-        specks(4000, ['#484c52', '#1a1c1e', '#5a5e63'], 0.9, 2.5, 0.55);
+        specks(220, ['#212427', '#373a3f'], 12, 40, 0.40);
+        specks(4200, ['#4a4e54', '#1a1c1e', '#5c6066'], 0.9, 2.4, 0.58);
       } else if (kind === 'concrete') {
         ctx.fillStyle = '#8b8d8a'; ctx.fillRect(0, 0, S, S);
         specks(260, ['#787a77', '#9ea09c', '#6d6f6c'], 16, 52, 0.28);
         specks(2000, ['#a9aba7', '#616360'], 1, 3, 0.35);
         ctx.strokeStyle = 'rgba(42,44,43,0.62)'; ctx.lineWidth = 3;
-        btx.strokeStyle = '#252525'; btx.lineWidth = 4;
+        htx.strokeStyle = '#181818'; htx.lineWidth = 4;
         for (const p of [0, S/2]) {
           ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, S); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(S, p); ctx.stroke();
-          btx.beginPath(); btx.moveTo(p, 0); btx.lineTo(p, S); btx.stroke();
-          btx.beginPath(); btx.moveTo(0, p); btx.lineTo(S, p); btx.stroke();
+          htx.beginPath(); htx.moveTo(p, 0); htx.lineTo(p, S); htx.stroke();
+          htx.beginPath(); htx.moveTo(0, p); htx.lineTo(S, p); htx.stroke();
         }
       } else if (kind === 'corrugated') {
         for (let x = 0; x < S; x++) {
           const w = 0.5 + 0.5 * Math.sin((x / S) * 16 * Math.PI * 2);
           const v = Math.round(42 + w * 42);
           ctx.fillStyle = `rgb(${v},${Math.round(v*1.12)},${Math.round(v*1.24)})`; ctx.fillRect(x, 0, 1, S);
-          const bv = Math.round(50 + w * 165);
-          btx.fillStyle = `rgb(${bv},${bv},${bv})`; btx.fillRect(x, 0, 1, S);
+          const bv = Math.round(30 + w * 200);
+          htx.fillStyle = `rgb(${bv},${bv},${bv})`; htx.fillRect(x, 0, 1, S);
         }
         specks(160, ['#27313c', '#586573', '#493c31'], 8, 34, 0.16);
       } else if (kind === 'wood') {
@@ -289,6 +299,7 @@
             ctx.beginPath(); ctx.moveTo(0, gy); ctx.bezierCurveTo(S*0.33, gy+(rng()-0.5)*8, S*0.66, gy+(rng()-0.5)*8, S, gy); ctx.stroke();
           }
           ctx.fillStyle = 'rgba(35,20,10,0.65)'; ctx.fillRect(0, y0, S, 2.5);
+          htx.fillStyle = '#181818'; htx.fillRect(0, y0, S, 3);
         }
       } else if (kind === 'steel') {
         ctx.fillStyle = '#4e555e'; ctx.fillRect(0, 0, S, S);
@@ -298,21 +309,32 @@
         }
         specks(80, ['#6d3d22', '#824c2a', '#3d434a'], 6, 26, 0.24);
       } else if (kind === 'bark') {
-        ctx.fillStyle = '#473222'; ctx.fillRect(0, 0, S, S);
-        for (let i = 0; i < 300; i++) {
+        ctx.fillStyle = '#4d3826'; ctx.fillRect(0, 0, S, S);
+        for (let i = 0; i < 340; i++) {
           const x = rng() * S;
-          ctx.fillStyle = rng() > 0.45 ? '#2f2015' : '#634832'; ctx.fillRect(x, 0, 2 + rng()*6, S);
-          btx.fillStyle = rng() > 0.45 ? '#353535' : '#c5c5c5'; btx.fillRect(x, 0, 2 + rng()*6, S);
+          ctx.fillStyle = rng() > 0.45 ? '#312116' : '#6b5038'; ctx.fillRect(x, 0, 2 + rng()*6, S);
+          htx.fillStyle = rng() > 0.45 ? '#282828' : '#dcdcdc'; htx.fillRect(x, 0, 2 + rng()*6, S);
         }
       } else if (kind === 'birch') {
-        ctx.fillStyle = '#dcd9d1'; ctx.fillRect(0, 0, S, S);
+        ctx.fillStyle = '#dedbd3'; ctx.fillRect(0, 0, S, S);
         for (let i = 0; i < 160; i++) {
-          ctx.fillStyle = '#2a2724'; ctx.fillRect(rng()*S, rng()*S, 14 + rng()*42, 2 + rng()*5);
+          ctx.fillStyle = '#2c2926'; ctx.fillRect(rng()*S, rng()*S, 14 + rng()*42, 2 + rng()*5);
         }
       } else if (kind === 'mossrock') {
-        ctx.fillStyle = '#6c6c67'; ctx.fillRect(0, 0, S, S);
-        specks(240, ['#555550', '#878780', '#63645f'], 12, 42, 0.42);
-        specks(130, ['#3d5c25', '#4f712f', '#2e471b'], 10, 34, 0.38);
+        // Rough stratified mossy granite (high relief normal map!)
+        ctx.fillStyle = '#6f6e68'; ctx.fillRect(0, 0, S, S);
+        specks(280, ['#51514c', '#8e8d85', '#64645e', '#454540'], 10, 38, 0.50);
+        specks(160, ['#436428', '#567834', '#334d1e'], 8, 30, 0.42);
+        specks(2600, ['#a5a49b', '#3a3a36', '#7d7c75'], 1.2, 3.8, 0.60);
+        // Mineral fracture crevices
+        ctx.strokeStyle = 'rgba(28,28,26,0.55)'; ctx.lineWidth = 2.0;
+        htx.strokeStyle = '#141414'; htx.lineWidth = 3.0;
+        for (let c = 0; c < 14; c++) {
+          let x = rng()*S, y = rng()*S;
+          ctx.beginPath(); ctx.moveTo(x, y); htx.beginPath(); htx.moveTo(x, y);
+          for (let k = 0; k < 7; k++) { x += (rng()-0.5)*55; y += (rng()-0.5)*35; ctx.lineTo(x, y); htx.lineTo(x, y); }
+          ctx.stroke(); htx.stroke();
+        }
       } else if (kind === 'wiremesh') {
         ctx.clearRect(0, 0, S, S);
         ctx.strokeStyle = '#6e7680'; ctx.lineWidth = 4.5;
@@ -325,40 +347,35 @@
       const map = new THREE.CanvasTexture(cCol);
       map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping;
       map.repeat.set(rx, ry); map.anisotropy = 4;
-      const bumpMap = new THREE.CanvasTexture(cBmp);
-      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
-      bumpMap.repeat.set(rx, ry); bumpMap.anisotropy = 4;
-      return { map, bumpMap };
+      const normalMap = kind === 'wiremesh' || kind === 'macro_terrain' ? null : heightCanvasToNormalTexture(cHgt, nStrength, rx, ry);
+      return { map, normalMap };
     }
 
     const PBR = {
-      grass:      makePBRTextureSet('grass',      48, 48),
-      gravel:     makePBRTextureSet('gravel',     3.2, 3.2),
-      asphalt:    makePBRTextureSet('asphalt',    2.8, 2.8),
-      concrete:   makePBRTextureSet('concrete',   1.6, 1.6),
-      corrugated: makePBRTextureSet('corrugated', 2.0, 2.0),
-      wood:       makePBRTextureSet('wood',       1.5, 1.5),
-      steel:      makePBRTextureSet('steel',      2.0, 2.0),
-      bark:       makePBRTextureSet('bark',       1.5, 2.0),
-      birch:      makePBRTextureSet('birch',      1.0, 2.0),
-      mossrock:   makePBRTextureSet('mossrock',   2.0, 2.0),
-      wiremesh:   makePBRTextureSet('wiremesh',   4.0, 4.0),
+      grassFine:  makePBRTextureSet('grass_fine',    92, 92, 4.2),
+      macroTerr:  makePBRTextureSet('macro_terrain',  1,  1, 1.0),
+      gravel:     makePBRTextureSet('gravel',        3.2, 3.2, 3.5),
+      asphalt:    makePBRTextureSet('asphalt',       2.8, 2.8, 2.6),
+      concrete:   makePBRTextureSet('concrete',      1.6, 1.6, 2.4),
+      corrugated: makePBRTextureSet('corrugated',    2.0, 2.0, 4.0),
+      wood:       makePBRTextureSet('wood',          1.5, 1.5, 2.6),
+      steel:      makePBRTextureSet('steel',         2.0, 2.0, 2.2),
+      bark:       makePBRTextureSet('bark',          1.5, 2.0, 3.8),
+      birch:      makePBRTextureSet('birch',         1.0, 2.0, 1.8),
+      mossrock:   makePBRTextureSet('mossrock',      2.2, 2.2, 4.8),
+      wiremesh:   makePBRTextureSet('wiremesh',      4.0, 4.0, 1.0),
     };
 
-    // Load the 5 real botanical alpha-masked PNG leaf/grass/flower textures exported alongside UE5 Foliage!
+    // Load alpha-masked tree branch textures (for Oak, Birch, Pine & Bushes)
     const texLoader = new THREE.TextureLoader();
     const loadBotTex = (fn) => {
       const t = texLoader.load(`./web/textures/${fn}?v=${APP_VERSION}`);
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 4;
-      return t;
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
     };
     const BOT_TEX = {
-      grass:  loadBotTex('T_Foliage_Herbe_Alpha.png'),
-      flower: loadBotTex('T_Foliage_Fleurs_Alpha.png'),
-      oak:    loadBotTex('T_Foliage_Chene_Branche_Alpha.png'),
-      birch:  loadBotTex('T_Foliage_Bouleau_Branche_Alpha.png'),
-      pine:   loadBotTex('T_Foliage_Pin_Branche_Alpha.png'),
+      oak:   loadBotTex('T_Foliage_Chene_Branche_Alpha.png'),
+      birch: loadBotTex('T_Foliage_Bouleau_Branche_Alpha.png'),
+      pine:  loadBotTex('T_Foliage_Pin_Branche_Alpha.png'),
     };
 
     // ---- WebAudio Mechanical Door SFX ----
@@ -389,33 +406,33 @@
       } catch (_) {}
     }
 
-    // ---- Renderer (DPR <= 2 for iPhone 16e 60 FPS) ----
+    // ---- Renderer (iPhone 16e 60 FPS cap: DPR <= 2) ----
     const container = document.getElementById('canvas-container');
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xbad0e2, 0.0019);
+    scene.fog = new THREE.FogExp2(0xbed3e4, 0.0018);
     const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 720);
 
-    // ---- HDRI-Style Atmospheric Sky + PMREM Reflections ----
+    // ---- Realistic Atmospheric Sky HDRI + PMREM Reflections ----
     function createSkyHDRI() {
       const W = 1024, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       const ctx = cv.getContext('2d');
       const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0.00, '#1c4b80'); g.addColorStop(0.28, '#4682b8'); g.addColorStop(0.46, '#8bb9dc');
-      g.addColorStop(0.51, '#dde7ef'); g.addColorStop(0.55, '#89997f'); g.addColorStop(1.00, '#44523c');
+      g.addColorStop(0.00, '#1e4e84'); g.addColorStop(0.28, '#4a86bc'); g.addColorStop(0.46, '#92bfdf');
+      g.addColorStop(0.51, '#dfe9f0'); g.addColorStop(0.55, '#8c9c82'); g.addColorStop(1.00, '#495840');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       const sx = W * 0.24, sy = H * 0.30, sg = ctx.createRadialGradient(sx, sy, 4, sx, sy, 140);
-      sg.addColorStop(0.0, 'rgba(255,252,235,1)'); sg.addColorStop(0.1, 'rgba(255,244,205,0.9)');
-      sg.addColorStop(0.35, 'rgba(255,226,175,0.26)'); sg.addColorStop(1.0, 'rgba(255,220,170,0)');
+      sg.addColorStop(0.0, 'rgba(255,252,235,1)'); sg.addColorStop(0.1, 'rgba(255,244,205,0.92)');
+      sg.addColorStop(0.35, 'rgba(255,226,175,0.28)'); sg.addColorStop(1.0, 'rgba(255,220,170,0)');
       ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
       const rng = mulberry32(909);
       for (let c = 0; c < 46; c++) {
@@ -423,7 +440,7 @@
         for (let p = 0; p < 7; p++) {
           const px = cx+(rng()-0.5)*95, py = cy+(rng()-0.5)*20, r = 18+rng()*38;
           const cg = ctx.createRadialGradient(px, py-r*0.2, r*0.15, px, py, r);
-          cg.addColorStop(0, 'rgba(255,252,246,0.66)'); cg.addColorStop(0.55, 'rgba(226,236,245,0.32)'); cg.addColorStop(1, 'rgba(200,218,235,0)');
+          cg.addColorStop(0, 'rgba(255,252,246,0.68)'); cg.addColorStop(0.55, 'rgba(226,236,245,0.32)'); cg.addColorStop(1, 'rgba(200,218,235,0)');
           ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(px, py, r*1.45, r*0.65, 0, 0, Math.PI*2); ctx.fill();
         }
       }
@@ -435,11 +452,11 @@
     scene.background = skyTex;
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromEquirectangular(skyTex).texture;
-    scene.environmentIntensity = 0.65;
+    scene.environmentIntensity = 0.68;
     pmrem.dispose();
 
-    scene.add(new THREE.HemisphereLight(0xd6eaff, 0x5c664a, 0.90));
-    const sun = new THREE.DirectionalLight(0xfff1d6, 2.35);
+    scene.add(new THREE.HemisphereLight(0xdff0ff, 0x626e4e, 1.05));
+    const sun = new THREE.DirectionalLight(0xfff2da, 2.35);
     sun.position.set(58, 72, 46);
     sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 6; sun.shadow.camera.far = 210;
@@ -491,9 +508,9 @@
       return getLandscapeHeight(tx, tz);
     }
 
-    // Build 1 km² Landscape mesh matching UE5 ALandscape_1km2 with vertex-blended earth/gravel/grass tints!
+    // ---- 1 km² Dual-Scale Anti-Tiling Terrain with Sharp NormalMap ----
     {
-      const geo = new THREE.PlaneGeometry(1008, 1008, 126, 126);
+      const geo = new THREE.PlaneGeometry(1008, 1008, 128, 128);
       geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position;
       const colors = new Float32Array(pos.count * 3);
@@ -502,26 +519,154 @@
         const y = getLandscapeHeight(x, z);
         pos.setY(i, y);
         const onTrail = (x >= 28 && x <= 34.5 && by >= 35) || (x >= -38.5 && x <= -32 && by <= -22.5) || (x >= 74.5 && x <= 460 && by >= 6 && by <= 12);
-        if (onTrail) { colors[i*3]=0.86; colors[i*3+1]=0.82; colors[i*3+2]=0.74; }
+        const onShoulder = by >= -25.5 && by <= -13.0;
+        if (onTrail) { colors[i*3]=0.94; colors[i*3+1]=0.88; colors[i*3+2]=0.76; }
+        else if (onShoulder) { colors[i*3]=0.86; colors[i*3+1]=0.78; colors[i*3+2]=0.64; }
         else {
-          const v = 0.85 + 0.25 * Math.sin(x * 0.035) * Math.cos(z * 0.035);
-          colors[i*3] = v; colors[i*3+1] = v; colors[i*3+2] = v * 0.96;
+          const macro = 0.86 + 0.22 * Math.sin(x * 0.022 + 0.5) * Math.cos(z * 0.026 - 0.3);
+          colors[i*3] = macro; colors[i*3+1] = macro * 1.03; colors[i*3+2] = macro * 0.90;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
       geo.computeVertexNormals();
+
       const landMat = new THREE.MeshStandardMaterial({
-        map: PBR.grass.map, bumpMap: PBR.grass.bumpMap, bumpScale: 0.09,
-        roughness: 0.90, vertexColors: true
+        map: PBR.grassFine.map,
+        normalMap: PBR.grassFine.normalMap,
+        normalScale: new THREE.Vector2(1.55, 1.55),
+        roughness: 0.92,
+        metalness: 0.0,
+        vertexColors: true,
       });
+      // Dual-scale macro anti-tiling injection: blends high-frequency grass/soil map with rotated macro variation!
+      landMat.onBeforeCompile = (shader) => {
+        shader.uniforms.uMacroTex = { value: PBR.macroTerr.map };
+        shader.fragmentShader = `uniform sampler2D uMacroTex;\n` + shader.fragmentShader;
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+           #ifdef USE_MAP
+             vec2 macroUV = vMapUv * 0.075 + vec2(0.31, 0.57);
+             vec3 macroTint = texture2D(uMacroTex, macroUV).rgb;
+             vec2 midUV = vec2(vMapUv.y * 0.31 - vMapUv.x * 0.19, vMapUv.x * 0.31 + vMapUv.y * 0.19);
+             vec3 midSample = texture2D(map, midUV).rgb;
+             diffuseColor.rgb = mix(diffuseColor.rgb, midSample, 0.35) * mix(vec3(1.0), macroTint * 1.25, 0.55);
+           #endif`
+        );
+      };
       const landMesh = new THREE.Mesh(geo, landMat);
       landMesh.receiveShadow = true;
       scene.add(landMesh);
     }
 
-    // ---- Wind Shader Helper for Real Alpha-Masked Botanical Foliage Cards ----
+    // ---- Build True 3D Tapered Grass Tuft Geometry (7 curved blades + gradient vertex colors + upward normals!) ----
+    function create3DGrassTuftGeometry() {
+      const positions = [], normals = [], colors = [], indices = [];
+      const rng = mulberry32(771);
+      const bladeCount = 7;
+      const cBase = new THREE.Color(0x234416); // Deep natural root green
+      const cMid  = new THREE.Color(0x528228); // Vibrant meadow green
+      const cTip  = new THREE.Color(0x98b53e); // Sunlit tender/golden tip
+      let vIdx = 0;
+
+      for (let b = 0; b < bladeCount; b++) {
+        const ang = (b / bladeCount) * Math.PI * 2 + (rng() - 0.5) * 0.45;
+        const rad = 0.03 + rng() * 0.14;
+        const ox = Math.cos(ang) * rad, oz = Math.sin(ang) * rad;
+        const dirX = Math.cos(ang), dirZ = Math.sin(ang);
+        const sideX = -dirZ, sideZ = dirX;
+        const h = 0.24 + rng() * 0.22;
+        const w0 = 0.026 + rng() * 0.012;
+        const lean = 0.10 + rng() * 0.14;
+
+        // 3 levels (base pair, mid pair, pointed tip -> 5 verts, 3 tris per arched blade)
+        const bx0 = ox - sideX * w0, bz0 = oz - sideZ * w0;
+        const bx1 = ox + sideX * w0, bz1 = oz + sideZ * w0;
+        const mx  = ox + dirX * (lean * 0.45), mz = oz + dirZ * (lean * 0.45), my = h * 0.54;
+        const mx0 = mx - sideX * (w0 * 0.62), mz0 = mz - sideZ * (w0 * 0.62);
+        const mx1 = mx + sideX * (w0 * 0.62), mz1 = mz + sideZ * (w0 * 0.62);
+        const tx  = ox + dirX * lean, ty = h, tz = oz + dirZ * lean;
+
+        const pts = [[bx0,0,bz0],[bx1,0,bz1],[mx0,my,mz0],[mx1,my,mz1],[tx,ty,tz]];
+        const cls = [cBase, cBase, cMid, cMid, cTip];
+        for (let k = 0; k < 5; k++) {
+          positions.push(...pts[k]);
+          // Upward-biased smooth normals eliminate all dark/black shadow artifacts!
+          normals.push(dirX * 0.22, 0.96, dirZ * 0.22);
+          colors.push(cls[k].r, cls[k].g, cls[k].b);
+        }
+        indices.push(vIdx, vIdx+1, vIdx+3, vIdx, vIdx+3, vIdx+2, vIdx+2, vIdx+3, vIdx+4);
+        vIdx += 5;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('normal',   new THREE.Float32BufferAttribute(normals, 3));
+      geo.setAttribute('color',    new THREE.Float32BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      return geo;
+    }
+
+    // ---- Build True 3D Wildflower Clump Geometry (curved green stems + bright sunlit blossoms, NO castShadow!) ----
+    function create3DFlowerGeometry(petalHex, centerHex) {
+      const positions = [], normals = [], colors = [], indices = [];
+      const cStem = new THREE.Color(0x3a6b22);
+      const cPet  = new THREE.Color(petalHex);
+      const cCtr  = new THREE.Color(centerHex);
+      let vIdx = 0;
+
+      const stems = [[0, 0, 0.34, 0.04], [0.11, 0.07, 0.27, -0.03], [-0.09, -0.06, 0.25, 0.03]];
+      for (const [ox, oz, h, lean] of stems) {
+        // Slim tapered stem
+        const w = 0.012;
+        const spts = [[ox-w,0,oz],[ox+w,0,oz],[ox+lean,h,oz+lean*0.6]];
+        for (const p of spts) { positions.push(...p); normals.push(0, 1, 0); colors.push(cStem.r, cStem.g, cStem.b); }
+        indices.push(vIdx, vIdx+1, vIdx+2); vIdx += 3;
+
+        // 5 sunlit petals fanning around blossom center
+        const cx = ox + lean, cy = h, cz = oz + lean * 0.6;
+        const cStart = vIdx;
+        positions.push(cx, cy + 0.012, cz); normals.push(0, 1, 0); colors.push(cCtr.r, cCtr.g, cCtr.b);
+        vIdx++;
+        const pr = 0.062;
+        for (let p = 0; p < 6; p++) {
+          const a = (p / 6) * Math.PI * 2;
+          positions.push(cx + Math.cos(a) * pr, cy + 0.004, cz + Math.sin(a) * pr);
+          normals.push(0, 1, 0);
+          colors.push(cPet.r, cPet.g, cPet.b);
+          vIdx++;
+        }
+        for (let p = 0; p < 6; p++) {
+          indices.push(cStart, cStart + 1 + p, cStart + 1 + ((p + 1) % 6));
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('normal',   new THREE.Float32BufferAttribute(normals, 3));
+      geo.setAttribute('color',    new THREE.Float32BufferAttribute(colors, 3));
+      geo.setIndex(indices);
+      return geo;
+    }
+
+    // ---- Wind Shader (Gentle Breeze on Upper Grass Tips & Leaves) ----
     const windUniform = { value: 0.0 };
-    function attachWind(mat, amp = 0.08) {
+    function attachWindY(mat, amp = 0.07) {
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uWindTime = windUniform;
+        shader.vertexShader = `uniform float uWindTime;\n` + shader.vertexShader;
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+           float hMask = clamp(position.y * 2.6, 0.0, 1.0);
+           vec4 wPos = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+           float w = sin(uWindTime * 2.2 + wPos.x * 0.22 + wPos.z * 0.19);
+           transformed.x += w * ${amp.toFixed(3)} * hMask;
+           transformed.z += cos(uWindTime * 1.6 + wPos.z * 0.26) * ${(amp*0.6).toFixed(3)} * hMask;`
+        );
+      };
+    }
+
+    function attachWindUV(mat, amp = 0.06) {
       mat.onBeforeCompile = (shader) => {
         shader.uniforms.uWindTime = windUniform;
         shader.vertexShader = `uniform float uWindTime;\n` + shader.vertexShader;
@@ -530,50 +675,145 @@
           `#include <begin_vertex>
            float hMask = clamp(uv.y, 0.0, 1.0);
            vec4 wPos = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-           float w = sin(uWindTime * 2.1 + wPos.x * 0.24 + wPos.z * 0.20);
-           transformed.x += w * ${amp.toFixed(3)} * hMask;
-           transformed.z += cos(uWindTime * 1.6 + wPos.z * 0.28) * ${(amp*0.6).toFixed(3)} * hMask;`
+           float w = sin(uWindTime * 1.9 + wPos.x * 0.20 + wPos.z * 0.18);
+           transformed.x += w * ${amp.toFixed(3)} * hMask;`
         );
       };
     }
 
-    // ---- Material Upgrader for Buildings & Exported Botanical Foliage ----
+    // ---- Populate Dense 3D Grass + Flowers (ZERO black shadows, smooth distance scale fade!) ----
+    function populate3DGrassAndFlowers() {
+      const rng = mulberry32(4242);
+      const dummy = new THREE.Object3D();
+      const isExcl = (bx, by, m = 1.0) => {
+        if (bx >= -22 - m && bx <= 77 + m && by >= -15.5 - m && by <= 38 + m) return true;
+        if (by >= -24.5 - m && by <= -13.5 + m) return true;
+        return false;
+      };
+
+      // 12,000 3D tapered curved grass tufts (1 single GPU draw call, castShadow = false, smooth radial distance fade!)
+      const grassGeo = create3DGrassTuftGeometry();
+      const grassMat = new THREE.MeshStandardMaterial({
+        vertexColors: true, roughness: 0.85, metalness: 0.0, side: THREE.DoubleSide
+      });
+      attachWindY(grassMat, 0.075);
+
+      const GRASS_COUNT = 12000;
+      const imGrass = new THREE.InstancedMesh(grassGeo, grassMat, GRASS_COUNT);
+      imGrass.castShadow = false;    // CRITICAL: zero dark shadow blocks!
+      imGrass.receiveShadow = true;
+      const tint = new THREE.Color();
+      let gi = 0;
+      while (gi < GRASS_COUNT) {
+        // Dense carpet right around complex & 3000m2 plot, smoothly fading out toward 210m
+        const u = rng();
+        const radius = u < 0.55 ? (18 + rng() * 78) : (u < 0.85 ? (78 + rng() * 72) : (130 + rng() * 85));
+        const ang = rng() * Math.PI * 2;
+        const bx = 22 + Math.cos(ang) * radius;
+        const by = 10 + Math.sin(ang) * radius;
+        if (Math.abs(bx) > 475 || Math.abs(by) > 475 || isExcl(bx, by, 0.7)) continue;
+        const tz = -by, ty = getLandscapeHeight(bx, tz) - 0.015;
+        // Distance fade: full lush scale near complex, gradually shrinking at far edge
+        const distFade = THREE.MathUtils.clamp(1.0 - Math.max(0, radius - 95) / 130, 0.28, 1.0);
+        const sc = (0.78 + rng() * 0.92) * distFade;
+        dummy.position.set(bx, ty, tz);
+        // Subtle random tilt (rotation.x / z) eliminates vertical stiffness!
+        dummy.rotation.set((rng() - 0.5) * 0.34, rng() * Math.PI * 2, (rng() - 0.5) * 0.34);
+        dummy.scale.set(sc * (0.9 + rng() * 0.3), sc * (0.75 + rng() * 0.55), sc * (0.9 + rng() * 0.3));
+        dummy.updateMatrix();
+        imGrass.setMatrixAt(gi, dummy.matrix);
+        tint.setHSL(0.24 + (rng() - 0.5) * 0.04, 0.25 + rng() * 0.15, 0.88 + (rng() - 0.5) * 0.24);
+        imGrass.setColorAt(gi, tint);
+        gi++;
+      }
+      imGrass.instanceColor.needsUpdate = true;
+      imGrass.instanceMatrix.needsUpdate = true;
+      scene.add(imGrass);
+
+      // 3D Wildflowers (Poppies, Daisies, Dandelions — castShadow = false!)
+      const flowerSpecs = [
+        [0xe0281e, 0x261a14, 700], // Red Poppies
+        [0xfaf9ee, 0xf2bf18, 800], // White Daisies
+        [0xf5c416, 0xd49b08, 700], // Golden Dandelions
+      ];
+      for (const [pHex, cHex, count] of flowerSpecs) {
+        const fGeo = create3DFlowerGeometry(pHex, cHex);
+        const fMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, side: THREE.DoubleSide });
+        attachWindY(fMat, 0.06);
+        const imF = new THREE.InstancedMesh(fGeo, fMat, count);
+        imF.castShadow = false;
+        imF.receiveShadow = true;
+        let fi = 0;
+        while (fi < count) {
+          const radius = 20 + Math.sqrt(rng()) * 145;
+          const ang = rng() * Math.PI * 2;
+          const bx = 22 + Math.cos(ang) * radius, by = 10 + Math.sin(ang) * radius;
+          if (isExcl(bx, by, 0.9)) continue;
+          const tz = -by, ty = getLandscapeHeight(bx, tz) - 0.01;
+          const sc = (0.85 + rng() * 0.55) * THREE.MathUtils.clamp(1.0 - Math.max(0, radius - 90) / 85, 0.35, 1.0);
+          dummy.position.set(bx, ty, tz);
+          dummy.rotation.set((rng() - 0.5) * 0.24, rng() * Math.PI * 2, (rng() - 0.5) * 0.24);
+          dummy.scale.set(sc, sc, sc);
+          dummy.updateMatrix();
+          imF.setMatrixAt(fi++, dummy.matrix);
+        }
+        imF.instanceMatrix.needsUpdate = true;
+        scene.add(imF);
+      }
+    }
+
+    // ---- Material Upgraders (Buildings + Natural Displaced Rocks + Leafy Trees) ----
     function upgradeBuildingMat(mat) {
       if (!mat || !mat.name) return;
       const n = mat.name;
-      if (n.includes('Gravier'))      { mat.map = PBR.gravel.map; mat.bumpMap = PBR.gravel.bumpMap; mat.bumpScale = 0.09; mat.roughness = 0.90; mat.color.setHex(0xffffff); }
-      else if (n.includes('Enrobe'))  { mat.map = PBR.asphalt.map; mat.bumpMap = PBR.asphalt.bumpMap; mat.bumpScale = 0.06; mat.roughness = 0.82; mat.color.setHex(0xffffff); }
-      else if (n.includes('Beton'))   { mat.map = PBR.concrete.map; mat.bumpMap = PBR.concrete.bumpMap; mat.bumpScale = 0.05; mat.roughness = 0.80; mat.color.setHex(0xffffff); }
-      else if (n.includes('Bardage') || n.includes('Toiture')) { mat.map = PBR.corrugated.map; mat.bumpMap = PBR.corrugated.bumpMap; mat.bumpScale = 0.09; mat.metalness = 0.72; mat.roughness = 0.42; mat.color.setHex(0xffffff); }
-      else if (n.includes('Bois') || n.includes('Chene') || n.includes('Palette')) { mat.map = PBR.wood.map; mat.bumpMap = PBR.wood.bumpMap; mat.bumpScale = 0.05; mat.roughness = 0.72; mat.color.setHex(0xffffff); }
-      else if (n.includes('Acier') || n.includes('IPN') || n.includes('Rideau')) { mat.map = PBR.steel.map; mat.bumpMap = PBR.steel.bumpMap; mat.bumpScale = 0.05; mat.metalness = 0.78; mat.roughness = 0.36; mat.color.setHex(0xd8dfe6); }
+      if (n.includes('Gravier'))      { mat.map = PBR.gravel.map; mat.normalMap = PBR.gravel.normalMap; mat.normalScale = new THREE.Vector2(1.2,1.2); mat.roughness = 0.90; mat.color.setHex(0xffffff); }
+      else if (n.includes('Enrobe'))  { mat.map = PBR.asphalt.map; mat.normalMap = PBR.asphalt.normalMap; mat.normalScale = new THREE.Vector2(1.0,1.0); mat.roughness = 0.82; mat.color.setHex(0xffffff); }
+      else if (n.includes('Beton'))   { mat.map = PBR.concrete.map; mat.normalMap = PBR.concrete.normalMap; mat.normalScale = new THREE.Vector2(0.9,0.9); mat.roughness = 0.80; mat.color.setHex(0xffffff); }
+      else if (n.includes('Bardage') || n.includes('Toiture')) { mat.map = PBR.corrugated.map; mat.normalMap = PBR.corrugated.normalMap; mat.normalScale = new THREE.Vector2(1.4,1.4); mat.metalness = 0.72; mat.roughness = 0.42; mat.color.setHex(0xffffff); }
+      else if (n.includes('Bois') || n.includes('Chene') || n.includes('Palette')) { mat.map = PBR.wood.map; mat.normalMap = PBR.wood.normalMap; mat.normalScale = new THREE.Vector2(0.9,0.9); mat.roughness = 0.72; mat.color.setHex(0xffffff); }
+      else if (n.includes('Acier') || n.includes('IPN') || n.includes('Rideau')) { mat.map = PBR.steel.map; mat.normalMap = PBR.steel.normalMap; mat.normalScale = new THREE.Vector2(0.8,0.8); mat.metalness = 0.78; mat.roughness = 0.36; mat.color.setHex(0xd8dfe6); }
       else if (n.includes('Grillage')) { mat.map = PBR.wiremesh.map; mat.alphaTest = 0.35; mat.transparent = true; mat.side = THREE.DoubleSide; mat.metalness = 0.75; mat.roughness = 0.40; mat.color.setHex(0xffffff); }
       mat.needsUpdate = true;
     }
 
-    function buildBotanicalMaterial(matName) {
-      if (matName.includes('Ecorce_Bouleau')) return new THREE.MeshStandardMaterial({ map: PBR.birch.map, roughness: 0.78 });
-      if (matName.includes('Ecorce'))         return new THREE.MeshStandardMaterial({ map: PBR.bark.map, bumpMap: PBR.bark.bumpMap, bumpScale: 0.08, roughness: 0.92 });
-      if (matName.includes('Roche'))          return new THREE.MeshStandardMaterial({ map: PBR.mossrock.map, bumpMap: PBR.mossrock.bumpMap, bumpScale: 0.10, roughness: 0.88 });
-      if (matName.includes('Feuilles_Chene')) { const m = new THREE.MeshStandardMaterial({ map: BOT_TEX.oak, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.76 }); attachWind(m, 0.06); return m; }
-      if (matName.includes('Feuilles_Bouleau')) { const m = new THREE.MeshStandardMaterial({ map: BOT_TEX.birch, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.72 }); attachWind(m, 0.07); return m; }
-      if (matName.includes('Feuilles_Pin'))   { const m = new THREE.MeshStandardMaterial({ map: BOT_TEX.pine, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.80 }); attachWind(m, 0.045); return m; }
-      if (matName.includes('Herbe_Alpha'))    { const m = new THREE.MeshStandardMaterial({ map: BOT_TEX.grass, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.78 }); attachWind(m, 0.09); return m; }
-      if (matName.includes('Fleurs_Alpha'))   { const m = new THREE.MeshStandardMaterial({ map: BOT_TEX.flower, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.68 }); attachWind(m, 0.07); return m; }
-      return new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.8 });
+    function buildTreeOrRockMaterial(matName) {
+      if (matName.includes('Ecorce_Bouleau')) return new THREE.MeshStandardMaterial({ map: PBR.birch.map, normalMap: PBR.birch.normalMap, roughness: 0.78 });
+      if (matName.includes('Ecorce'))         return new THREE.MeshStandardMaterial({ map: PBR.bark.map, normalMap: PBR.bark.normalMap, normalScale: new THREE.Vector2(1.3,1.3), roughness: 0.92 });
+      if (matName.includes('Roche'))          return new THREE.MeshStandardMaterial({ map: PBR.mossrock.map, normalMap: PBR.mossrock.normalMap, normalScale: new THREE.Vector2(1.6,1.6), roughness: 0.90, flatShading: false });
+      // Bright sunlit leaf-card foliage (emissive bounce prevents dark/black card backsides!)
+      if (matName.includes('Feuilles_Chene'))   { const m = new THREE.MeshStandardMaterial({ map: BOT_TEX.oak,   alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.80, emissive: 0x17290c, emissiveIntensity: 0.45 }); attachWindUV(m, 0.05); return m; }
+      if (matName.includes('Feuilles_Bouleau')) { const m = new THREE.MeshStandardMaterial({ map: BOT_TEX.birch, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.76, emissive: 0x223810, emissiveIntensity: 0.45 }); attachWindUV(m, 0.06); return m; }
+      if (matName.includes('Feuilles_Pin'))     { const m = new THREE.MeshStandardMaterial({ map: BOT_TEX.pine,  alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.82, emissive: 0x0c1e0c, emissiveIntensity: 0.45 }); attachWindUV(m, 0.04); return m; }
+      return new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.85 });
     }
 
-    // ---- Instancing Real Exported Botanical GLB Meshes Across 1 km² (ZERO CONES / ZERO BALLS!) ----
+    // Apply subtle organic multi-octave noise displacement to rock geometry (zero smooth gray pebble look!)
+    function displaceRockGeometry(geo) {
+      const g = geo.clone();
+      const pos = g.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const n = 0.14 * Math.sin(x * 3.1 + y * 2.4) * Math.cos(z * 2.9)
+                + 0.08 * Math.cos(x * 6.3 - z * 5.7)
+                + 0.04 * Math.sin(y * 9.5 + x * 7.2);
+        pos.setXYZ(i, x * (1 + n), y * (1 + n * 0.85), z * (1 + n));
+      }
+      g.computeVertexNormals();
+      return g;
+    }
+
+    // ---- Instancing Real Exported Trees, Bushes & Sculpted Noisy Rocks Across 1 km² ----
     const natureCircleColliders = [];
 
-    function instantiateMultiMeshPrototype(protoObj, transforms, castShadow = true) {
+    function instantiateProto(protoObj, transforms, castShadow = true, isRock = false) {
       const subMeshes = [];
       protoObj.traverse((c) => { if (c.isMesh) subMeshes.push(c); });
       const dummy = new THREE.Object3D();
       for (const sm of subMeshes) {
         const origMat = Array.isArray(sm.material) ? sm.material[0] : sm.material;
-        const mat = buildBotanicalMaterial(origMat?.name || '');
-        const im = new THREE.InstancedMesh(sm.geometry, mat, transforms.length);
+        const mat = buildTreeOrRockMaterial(origMat?.name || '');
+        const geom = isRock ? displaceRockGeometry(sm.geometry) : sm.geometry;
+        const im = new THREE.InstancedMesh(geom, mat, transforms.length);
         im.castShadow = castShadow;
         im.receiveShadow = true;
         for (let i = 0; i < transforms.length; i++) {
@@ -589,13 +829,11 @@
       }
     }
 
-    function populateFromFoliagePack(packRoot) {
+    function populateTreesRocksAndPlot(packRoot) {
       const byName = {};
       packRoot.children.forEach((ch) => { byName[ch.name] = ch; });
-      // Also check nested mesh names
       packRoot.traverse((o) => { if (o.name && !byName[o.name]) byName[o.name] = o; });
 
-      // Add static 3000m2 Concrete/Gravel Plot, 1km Road & Signboard directly from pack!
       for (const sname of ['SM_Parcelle_Constructible_3000m2', 'SM_Route_Acces_1km2', 'SM_Panneau_Parcelle_3000m2']) {
         const obj = byName[sname];
         if (obj) {
@@ -608,10 +846,6 @@
             }
           });
           scene.add(obj);
-          if (sname === 'SM_Panneau_Parcelle_3000m2') {
-            obj.userData.interactType = 'inspect';
-            interactables.push(obj);
-          }
         }
       }
 
@@ -632,8 +866,8 @@
             bx = gx + Math.cos(a)*r; by = gy + Math.sin(a)*r;
           } else { bx = (rng()-0.5)*920; by = (rng()-0.5)*920; }
           if (Math.abs(bx) > 475 || Math.abs(by) > 475 || isExcl(bx, by, 4.2)) continue;
-          const tz = -by, ty = getLandscapeHeight(bx, tz) - 0.10, sc = smin + rng()*(smax-smin);
-          out.push({ x: bx, y: ty, z: tz, ry: rng()*Math.PI*2, sx: sc, sy: sc*(0.9+rng()*0.25), sz: sc });
+          const tz = -by, ty = getLandscapeHeight(bx, tz) - 0.12, sc = smin + rng()*(smax-smin);
+          out.push({ x: bx, y: ty, z: tz, rx: (rng()-0.5)*0.07, ry: rng()*Math.PI*2, rz: (rng()-0.5)*0.07, sx: sc*(0.9+rng()*0.22), sy: sc*(0.85+rng()*0.32), sz: sc*(0.9+rng()*0.22) });
           if (colR > 0) natureCircleColliders.push([bx, tz, colR * sc]);
         }
         return out;
@@ -643,30 +877,27 @@
         while (out.length < n) {
           const rad = out.length < nearN ? nr : fr;
           const bx = 20 + (rng()-0.5)*2*rad, by = 10 + (rng()-0.5)*2*rad;
-          if (Math.abs(bx) > 475 || Math.abs(by) > 475 || isExcl(bx, by, 0.9)) continue;
+          if (Math.abs(bx) > 475 || Math.abs(by) > 475 || isExcl(bx, by, 1.4)) continue;
           const tz = -by, ty = getLandscapeHeight(bx, tz) + zoff, sc = smin + rng()*(smax-smin);
-          out.push({ x: bx, y: ty, z: tz, ry: rng()*Math.PI*2, sx: sc, sy: sc*(0.8+rng()*0.4), sz: sc });
+          out.push({ x: bx, y: ty, z: tz, rx: (rng()-0.5)*0.22, ry: rng()*Math.PI*2, rz: (rng()-0.5)*0.22, sx: sc*(0.8+rng()*0.4), sy: sc*(0.75+rng()*0.45), sz: sc*(0.8+rng()*0.4) });
           if (colR > 0) natureCircleColliders.push([bx, tz, colR * sc]);
         }
         return out;
       };
 
+      // Trees & Sculpted Boulders cast shadows; Bushes & Ground Stones do NOT cast shadows (60 FPS mobile!)
       if (byName['SM_Foliage_Arbre_Chene_Feuillu'])
-        instantiateMultiMeshPrototype(byName['SM_Foliage_Arbre_Chene_Feuillu'], genGroves(125, [[-65,30,45],[120,65,55],[-140,-110,80],[220,-140,90],[-250,200,100],[260,220,105],[10,170,70]], 0.85, 1.45, 0.42), true);
+        instantiateProto(byName['SM_Foliage_Arbre_Chene_Feuillu'], genGroves(135, [[-65,30,45],[120,65,55],[-140,-110,80],[220,-140,90],[-250,200,100],[260,220,105],[10,170,70]], 0.78, 1.55, 0.42), true, false);
       if (byName['SM_Foliage_Arbre_Bouleau_Feuillu'])
-        instantiateMultiMeshPrototype(byName['SM_Foliage_Arbre_Bouleau_Feuillu'], genGroves(105, [[-48,-52,38],[95,-55,44],[-88,92,50],[150,135,65],[-210,-230,90],[310,40,85],[-310,-20,85]], 0.85, 1.35, 0.28), true);
+        instantiateProto(byName['SM_Foliage_Arbre_Bouleau_Feuillu'], genGroves(115, [[-48,-52,38],[95,-55,44],[-88,92,50],[150,135,65],[-210,-230,90],[310,40,85],[-310,-20,85]], 0.80, 1.45, 0.28), true, false);
       if (byName['SM_Foliage_Arbre_Pin_Feuillu'])
-        instantiateMultiMeshPrototype(byName['SM_Foliage_Arbre_Pin_Feuillu'], genGroves(115, [[-120,185,80],[190,255,95],[330,-250,105],[-330,-250,105],[-350,270,110],[350,320,110],[40,-270,90]], 0.9, 1.5, 0.34), true);
+        instantiateProto(byName['SM_Foliage_Arbre_Pin_Feuillu'], genGroves(125, [[-120,185,80],[190,255,95],[330,-250,105],[-330,-250,105],[-350,270,110],[350,320,110],[40,-270,90]], 0.82, 1.58, 0.34), true, false);
       if (byName['SM_Foliage_Buisson_Feuillu'])
-        instantiateMultiMeshPrototype(byName['SM_Foliage_Buisson_Feuillu'], genGround(340, 130, 280, 0.8, 1.4, -0.05, 0), true);
-      if (byName['SM_Foliage_Herbe_Brins_Alpha'])
-        instantiateMultiMeshPrototype(byName['SM_Foliage_Herbe_Brins_Alpha'], genGround(3600, 115, 220, 0.85, 1.6, -0.02, 0), false);
-      if (byName['SM_Foliage_Fleurs_Prairie_Alpha'])
-        instantiateMultiMeshPrototype(byName['SM_Foliage_Fleurs_Prairie_Alpha'], genGround(1100, 105, 190, 0.85, 1.35, -0.02, 0), false);
+        instantiateProto(byName['SM_Foliage_Buisson_Feuillu'], genGround(380, 130, 280, 0.70, 1.55, -0.05, 0), false, false);
       if (byName['SM_Foliage_Rocher_Sculpte'])
-        instantiateMultiMeshPrototype(byName['SM_Foliage_Rocher_Sculpte'], genGround(150, 165, 420, 0.65, 1.6, 0.12, 1.15), true);
+        instantiateProto(byName['SM_Foliage_Rocher_Sculpte'], genGround(165, 165, 420, 0.60, 1.70, 0.12, 1.15), true, true);
       if (byName['SM_Foliage_Pierres_Sol'])
-        instantiateMultiMeshPrototype(byName['SM_Foliage_Pierres_Sol'], genGround(650, 120, 240, 0.7, 1.5, 0.0, 0), false);
+        instantiateProto(byName['SM_Foliage_Pierres_Sol'], genGround(700, 120, 240, 0.65, 1.50, 0.0, 0), false, true);
     }
 
     // ---- Static AABB Colliders + 5 Functional Diegetic Doors ----
@@ -753,25 +984,14 @@
     let inWorkstation = false, savedPlayerPos = new THREE.Vector3(), savedYaw = 0, savedPitch = 0;
     let heldItem = null, heldOriginalParent = null;
 
-    const zoneBadgeEl = document.getElementById('zone-badge');
-    const btnNeonsEl = document.getElementById('btn-neons');
-    const btnGateEl  = document.getElementById('btn-gate');
-    const btnLockEl  = document.getElementById('btn-lock');
-
     function toggleNeons() {
       neonsOn = !neonsOn;
       for (let i = 0; i < interiorLights.length; i++) interiorLights[i].intensity = neonsOn ? interiorLightDefs[i].intensity : 1.5;
       for (const m of neonMeshes) if (m.material && 'emissiveIntensity' in m.material) m.material.emissiveIntensity = neonsOn ? 1.8 : 0.05;
-      btnNeonsEl.classList.toggle('off', !neonsOn);
     }
-    function toggleGate() { gateOpen = !gateOpen; playDoorSfx('hinge'); btnGateEl.classList.toggle('off', !gateOpen); }
-    function toggleElectroLock() { doors.electro.locked = !doors.electro.locked; playDoorSfx('locked'); btnLockEl.classList.toggle('off', doors.electro.locked); }
+    function toggleGate() { gateOpen = !gateOpen; playDoorSfx('hinge'); }
+    function toggleElectroLock() { doors.electro.locked = !doors.electro.locked; playDoorSfx('locked'); }
     function toggleViewMode() { if (!inWorkstation) { thirdPerson = !thirdPerson; avatarGroup.visible = thirdPerson; } }
-
-    btnNeonsEl.addEventListener('click', (e) => { e.stopPropagation(); toggleNeons(); });
-    btnGateEl.addEventListener('click',  (e) => { e.stopPropagation(); toggleGate(); });
-    btnLockEl.addEventListener('click',  (e) => { e.stopPropagation(); toggleElectroLock(); });
-    document.getElementById('btn-view').addEventListener('click', (e) => { e.stopPropagation(); toggleViewMode(); });
 
     function registerInteractable(obj) {
       const n = obj.name || ''; if (!n) return;
@@ -800,7 +1020,10 @@
       }
     }
 
-    // ---- Load BOTH Blender Buildings GLB & Real Botanical Foliage Pack GLB in parallel ----
+    // Build 12,000 sunlit 3D grass blades & 2,200 3D wildflowers immediately (castShadow = false!)
+    populate3DGrassAndFlowers();
+
+    // Load Blender Buildings GLB & Exported Trees/Rocks/Plot GLB in parallel
     const loader = new GLTFLoader();
     const loaderFill = document.getElementById('loader-fill');
     const loadingOverlay = document.getElementById('loading');
@@ -827,7 +1050,7 @@
     });
 
     loader.load(foliageGlbUrl, (gltf) => {
-      populateFromFoliagePack(gltf.scene);
+      populateTreesRocksAndPlot(gltf.scene);
       markPartLoaded();
     });
 
@@ -864,7 +1087,7 @@
       if (!inWorkstation && renderer.domElement.requestPointerLock) renderer.domElement.requestPointerLock();
     });
 
-    const stickKnob = document.getElementById('stick-knob'), STICK_MAX = 42;
+    const stickKnob = document.getElementById('stick-knob'), STICK_MAX = 40;
     let leftTouchId = null, leftStartX = 0, leftStartY = 0, rightTouchId = null, rightLastX = 0, rightLastY = 0, rightTotalDrag = 0;
     const touchMove = { x: 0, y: 0 };
 
@@ -918,17 +1141,6 @@
         yaw = spot.yaw; pitch = spot.pitch;
       });
     });
-
-    function detectZoneName(x, z) {
-      if (x >= 15.0 && x <= 75.0 && z >= -36.0 && z <= 14.0) return 'Parcelle Constructible (3 000 m²)';
-      if (z > 14.5 && z <= 23.0) return 'Route d\'Accès 1 km';
-      if (x >= -14.5 && x <= 11.5 && z >= 0.0 && z <= 14.5) return 'Cour Extérieure (350 m²)';
-      if (x >= -10.0 && x <= 10.0 && z >= -12.0 && z < 0.0) return 'Hangar Principal (240 m²)';
-      if (x >= -18.2 && x < -10.0 && z >= -9.0 && z < 0.0) return 'Stockage Meubles (72 m²)';
-      if (x >= -18.2 && x < -10.0 && z >= -13.2 && z < -9.0) return 'Stockage Électronique (32 m²)';
-      if (x >= 3.8 && x <= 10.2 && z >= -20.8 && z < -12.0) return 'Arrivage & Quai (36 m²)';
-      return 'Landscape 1 km²';
-    }
 
     const raycaster = new THREE.Raycaster();
     function findInteractableTarget(ndcX, ndcY, maxDist = 6.5) {
@@ -993,7 +1205,6 @@
     const crosshairEl = document.getElementById('crosshair');
     const clock = new THREE.Clock();
     const MOVE_SPEED = 8.2, ARROW_LOOK_SPEED = 1.95;
-    let lastZoneText = '';
 
     function animate() {
       requestAnimationFrame(animate);
@@ -1031,9 +1242,6 @@
       } else {
         camera.position.copy(playerPos);
       }
-
-      const curZone = detectZoneName(playerPos.x, playerPos.z);
-      if (curZone !== lastZoneText) { lastZoneText = curZone; zoneBadgeEl.textContent = curZone; }
 
       for (const k of Object.keys(doors)) {
         const d = doors[k];
